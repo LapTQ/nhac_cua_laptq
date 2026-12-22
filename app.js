@@ -1245,108 +1245,112 @@ const NO_MATCH_MESSAGE = {
   description: 'Thử xoá từ khoá tìm kiếm hoặc bỏ chọn bớt các tag.'
 };
 
-const ROW_ACTIVE_CLASSES = [
-  'bg-purple-950/80', 'border-2', 'border-purple-400', 'shadow-xl', 'shadow-purple-950/80',
-  'ring-1', 'ring-purple-400/40', 'relative', 'overflow-hidden', 'before:absolute',
-  'before:left-0', 'before:top-0', 'before:bottom-0', 'before:w-1.5', 'before:bg-purple-400'
-];
-const ROW_INACTIVE_CLASSES = ['bg-[#130E24]', 'hover:bg-[#1A1333]', 'border', 'border-purple-950/60', 'shadow-sm'];
-const ROW_LEGACY_CLASSES = [
-  'bg-[#140F27]/80', 'border-purple-900/30', 'bg-[#241747]/90', 'border-purple-500/60',
-  'shadow-lg', 'shadow-purple-950/60'
-];
+const ROW_ACTIVE_CLASSES = ['song-row--active'];
+const ROW_INACTIVE_CLASSES = ['song-row--idle'];
 
-const TITLE_CLASS_CURRENT = 'text-xs sm:text-sm font-bold truncate text-white';
-const TITLE_CLASS_IDLE = 'text-xs sm:text-sm font-medium truncate text-zinc-100';
+const TITLE_CLASS_CURRENT = 'song-title text-[13px] sm:text-[15px] font-bold truncate';
+const TITLE_CLASS_IDLE = 'song-title text-[13px] sm:text-[15px] font-semibold truncate';
 
-const PLAY_BUTTON_BASE = 'btn-play-song w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition active:scale-95';
+const PLAY_BUTTON_BASE = 'btn-play-song play-btn w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0';
 const PLAY_BUTTON_VIEWS = {
   idle: {
-    classes: 'bg-[#20183B] text-zinc-400 hover:text-white hover:bg-purple-600',
+    classes: '',
     title: 'Phát bài này',
-    iconHtml: '<i data-lucide="play" class="w-3.5 h-3.5 ml-0.5"></i>'
+    iconHtml: '<i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>'
   },
   playing: {
-    classes: 'bg-purple-600 text-white shadow-lg shadow-purple-600/60 ring-2 ring-purple-400',
+    classes: '',
     title: 'Tạm dừng',
-    iconHtml: '<i data-lucide="pause" class="w-3.5 h-3.5 fill-white"></i>'
+    iconHtml: '<i data-lucide="pause" class="w-4 h-4 fill-current"></i>'
   },
   paused: {
-    classes: 'bg-purple-800 text-white hover:bg-purple-700 ring-1 ring-purple-400',
+    classes: '',
     title: 'Tiếp tục phát',
-    iconHtml: '<i data-lucide="play" class="w-3.5 h-3.5 fill-white ml-0.5"></i>'
+    iconHtml: '<i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>'
   }
 };
 
-const STATE_BADGE_BASE = 'active-playing-badge px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase shrink-0';
+const STATE_BADGE_BASE = 'active-playing-badge status-badge shrink-0';
 const STATE_BADGE_VIEWS = {
-  playing: { text: 'Đang phát', classes: 'bg-purple-500 text-white animate-pulse' },
-  paused: { text: 'Tạm dừng', classes: 'bg-purple-800 text-purple-200' }
+  playing: { text: 'Đang phát', classes: 'status-badge--playing' },
+  paused: { text: 'Tạm dừng', classes: '' }
 };
 
 const OFFLINE_STATUS_DOWNLOADING_HTML = `
-  <span class="inline-flex items-center text-purple-400 shrink-0" title="Đang tải về máy...">
+  <span class="offline-status offline-status--busy inline-flex items-center shrink-0" title="Đang tải về máy...">
     <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
   </span>
 `;
 const OFFLINE_STATUS_CACHED_HTML = `
-  <span class="inline-flex items-center text-emerald-400 shrink-0" title="Đã lưu offline">
-    <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
+  <span class="offline-status offline-status--ok inline-flex items-center shrink-0" title="Đã lưu offline">
+    <i data-lucide="check" class="w-3.5 h-3.5"></i>
   </span>
 `;
 
 const PLAYER_PLAY_BUTTON = {
   playing: {
     label: 'Tạm dừng',
-    iconHtml: '<i data-lucide="pause" class="w-4 h-4 sm:w-5 sm:h-5 fill-white"></i>'
+    iconHtml: '<i data-lucide="pause" class="w-5 h-5 fill-current"></i>'
   },
   paused: {
     label: 'Phát',
-    iconHtml: '<i data-lucide="play" class="w-4 h-4 sm:w-5 sm:h-5 fill-white ml-0.5"></i>'
+    iconHtml: '<i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>'
   }
 };
 
-const SOURCE_BADGE_WAITING = { label: 'CHỜ PHÁT', classes: 'bg-[#18132A] text-purple-400 border-purple-800/40' };
+const SOURCE_BADGE_WAITING = { label: 'CHỜ PHÁT', classes: 'badge-source--waiting' };
 const SOURCE_BADGES = {
-  offline: { label: 'OFFLINE', classes: 'bg-emerald-950/80 text-emerald-400 border-emerald-800/50' },
-  'r2-stream': { label: 'R2 STREAM', classes: 'bg-purple-950/80 text-purple-300 border-purple-700/50' },
-  demo: { label: 'DEMO', classes: 'bg-amber-950/80 text-amber-400 border-amber-800/50' }
+  offline: { label: 'OFFLINE', classes: 'badge-source--offline' },
+  'r2-stream': { label: 'R2 STREAM', classes: 'badge-source--stream' },
+  demo: { label: 'DEMO', classes: 'badge-source--demo' }
 };
 
 const SHUFFLE_VIEW_ON = {
-  classes: 'p-1.5 rounded-md text-purple-200 bg-purple-900/60 border border-purple-600/60 shadow-sm transition',
+  classes: 'ctl-btn ctl-btn--sm is-on',
   title: 'Tắt phát ngẫu nhiên (Đang bật)',
   pressed: 'true'
 };
 const SHUFFLE_VIEW_OFF = {
-  classes: 'p-1.5 rounded-md text-purple-400/60 hover:text-purple-200 hover:bg-purple-900/30 transition',
+  classes: 'ctl-btn ctl-btn--sm',
   title: 'Bật phát ngẫu nhiên (Đang tắt)',
   pressed: 'false'
 };
 
 const LOOP_VIEWS = {
   one: {
-    buttonClasses: 'p-1.5 rounded-md text-purple-200 bg-purple-900/60 border border-purple-600/60 transition relative shadow-sm',
+    buttonClasses: 'ctl-btn ctl-btn--sm is-on relative',
     title: 'Chế độ lặp: Lặp 1 bài (Bấm để tắt lặp)',
     ariaLabel: 'Lặp 1 bài',
     badgeText: '1',
-    badgeClasses: 'absolute -top-1 -right-1 text-[9px] font-mono font-bold text-white bg-purple-600 px-1 rounded-full leading-none'
+    badgeClasses: 'loop-badge loop-badge--on'
   },
   none: {
-    buttonClasses: 'p-1.5 rounded-md text-purple-400/60 hover:text-purple-200 hover:bg-purple-900/30 transition relative',
+    buttonClasses: 'ctl-btn ctl-btn--sm relative',
     title: 'Chế độ lặp: Không lặp lại (Dừng khi phát xong. Bấm để lặp danh sách)',
     ariaLabel: 'Không lặp lại',
     badgeText: '—',
-    badgeClasses: 'absolute -top-1 -right-1 text-[9px] font-mono font-semibold text-purple-400/40'
+    badgeClasses: 'loop-badge loop-badge--off'
   },
   all: {
-    buttonClasses: 'p-1.5 rounded-md text-purple-300 hover:text-white bg-purple-950/60 hover:bg-purple-900/60 border border-purple-800/40 transition relative',
+    buttonClasses: 'ctl-btn ctl-btn--sm is-on relative',
     title: 'Chế độ lặp: Toàn bộ danh sách (Bấm để lặp 1 bài)',
     ariaLabel: 'Lặp toàn bộ danh sách',
     badgeText: 'A',
-    badgeClasses: 'absolute -top-1 -right-1 text-[9px] font-mono font-bold text-purple-300'
+    badgeClasses: 'loop-badge loop-badge--on'
   }
 };
+
+const TAG_COLOR_CLASSES = [
+  'tag-coral', 'tag-blue', 'tag-green', 'tag-indigo', 'tag-yellow',
+  'tag-purple', 'tag-orange', 'tag-cyan', 'tag-pink'
+];
+
+// Stable colour per tag name, so a tag keeps its colour across renders and sessions.
+function tagColorClass(tag) {
+  let hash = 0;
+  for (const ch of String(tag)) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+  return TAG_COLOR_CLASSES[hash % TAG_COLOR_CLASSES.length];
+}
 
 function setText(elementId, text) {
   const element = document.getElementById(elementId);
@@ -1366,6 +1370,8 @@ function volumeIconName(volume) {
   return volume < 0.5 ? 'volume-1' : 'volume-2';
 }
 
+const WAVE_ANIM_HTML = '<div class="wave-anim" aria-hidden="true"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></div>';
+
 function buildPlayButtonHtml(songId, state) {
   const view = PLAY_BUTTON_VIEWS[state];
   return `
@@ -1379,7 +1385,7 @@ function buildSongMenuButtonHtml(songId) {
   return `
     <div class="flex items-center flex-shrink-0">
       <button
-        class="btn-song-menu p-1.5 sm:p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-purple-900/40 transition active:scale-95"
+        class="btn-song-menu more-btn p-1.5 sm:p-2 rounded-full active:scale-95"
         data-song-id="${songId}"
         title="Tuỳ chọn"
         aria-label="Tuỳ chọn cho bài hát"
@@ -1398,14 +1404,13 @@ function buildStateBadgeHtml(state) {
 
 function buildTagChipsHtml(tags) {
   return (tags || []).map((tag) => `
-    <span class="inline-block px-1.5 py-0.2 rounded text-[10px] bg-purple-950/70 text-purple-300 border border-purple-800/40 font-medium">
+    <span class="song-tag">
       #${escapeHTML(tag)}
     </span>
   `).join('');
 }
 
 function setRowHighlight(row, isActive) {
-  row.classList.remove(...ROW_LEGACY_CLASSES);
   if (isActive) {
     row.classList.remove(...ROW_INACTIVE_CLASSES);
     row.classList.add(...ROW_ACTIVE_CLASSES);
@@ -3400,22 +3405,11 @@ class SymphonyApp {
     const badgeAll = document.getElementById('badge-all-count');
     const badgeOffline = document.getElementById('badge-offline-count');
 
-    if (badgeAll) {
-      badgeAll.textContent = this.library.songs.length;
-      badgeAll.className = `px-1.5 py-0.2 rounded-full ${this.offlineOnly ? 'bg-purple-950/80 text-purple-300 border border-purple-800/50' : 'bg-purple-950 text-white border border-purple-700/60'} text-[11px]`;
-    }
-    if (badgeOffline) {
-      badgeOffline.textContent = this.cachedSongIds.size;
-      badgeOffline.className = `px-1.5 py-0.2 rounded-full ${this.offlineOnly ? 'bg-purple-950 text-white border border-purple-700/60' : 'bg-[#241A45] text-zinc-300 border border-purple-800/40'} text-[11px]`;
-    }
+    if (badgeAll) badgeAll.textContent = this.library.songs.length;
+    if (badgeOffline) badgeOffline.textContent = this.cachedSongIds.size;
 
-    if (this.offlineOnly) {
-      if (btnAll) btnAll.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18132A] text-zinc-300 hover:text-white hover:bg-[#221A3B] font-medium text-xs border border-purple-800/40 transition shadow-sm';
-      if (btnOffline) btnOffline.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 text-white font-medium text-xs transition shadow-md shadow-purple-900/40';
-    } else {
-      if (btnAll) btnAll.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 text-white font-medium text-xs transition shadow-md shadow-purple-900/40';
-      if (btnOffline) btnOffline.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18132A] text-zinc-300 hover:text-white hover:bg-[#221A3B] font-medium text-xs border border-purple-800/40 transition shadow-sm';
-    }
+    if (btnAll) btnAll.classList.toggle('is-active', !this.offlineOnly);
+    if (btnOffline) btnOffline.classList.toggle('is-active', this.offlineOnly);
   }
 
   renderTagChips() {
@@ -3430,17 +3424,20 @@ class SymphonyApp {
 
     wrapper.innerHTML = allTags.map(item => {
       const isSelected = this.selectedTags.has(item.tag);
-      const activeClass = isSelected 
-        ? 'bg-purple-600 text-white font-medium shadow-md shadow-purple-900/40' 
-        : 'bg-[#18132A] text-zinc-300 hover:text-white hover:bg-[#221A3B] border border-purple-800/40 transition shadow-sm';
+      const stateClass = [
+        tagColorClass(item.tag),
+        isSelected ? 'is-selected' : '',
+        item.count === 0 ? 'is-empty' : ''
+      ].filter(Boolean).join(' ');
 
       return `
         <button 
-          class="tag-filter-chip px-2.5 py-1 rounded-md text-xs transition flex items-center gap-1.5 ${activeClass}" 
+          class="tag-filter-chip tag-chip ${stateClass}" 
           data-tag="${escapeHTML(item.tag)}"
+          aria-pressed="${isSelected}"
         >
           <span>${escapeHTML(item.tag)}</span>
-          <span class="text-[10px] opacity-75">(${item.count})</span>
+          <span class="tag-count">(${item.count})</span>
         </button>
       `;
     }).join('');
@@ -3508,11 +3505,12 @@ class SymphonyApp {
     const rowClasses = (state === 'idle' ? ROW_INACTIVE_CLASSES : ROW_ACTIVE_CLASSES).join(' ');
 
     return `
-      <div class="song-row flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border transition ${rowClasses}" data-song-id="${song.id}">
+      <div class="song-row flex items-center justify-between gap-3 px-3.5 py-2.5 ${rowClasses}" data-song-id="${song.id}" data-play-state="${state}">
         <div class="flex items-center gap-3 min-w-0 flex-1">
           ${buildPlayButtonHtml(song.id, state)}
           ${this.buildSongInfoHtml(song, state)}
         </div>
+        ${WAVE_ANIM_HTML}
         ${buildSongMenuButtonHtml(song.id)}
       </div>
     `;
@@ -3528,7 +3526,7 @@ class SymphonyApp {
         </div>
         <div class="flex items-center gap-2 mt-0.5 flex-wrap">
           ${this.buildOfflineStatusHtml(song.id)}
-          <span class="text-[11px] font-mono text-zinc-400">${formatDuration(song.duration)}</span>
+          <span class="song-duration">${formatDuration(song.duration)}</span>
           ${buildTagChipsHtml(song.tags)}
         </div>
       </div>
@@ -3604,7 +3602,7 @@ class SymphonyApp {
 
     const badge = SOURCE_BADGES[this.player.activeSource] || SOURCE_BADGE_WAITING;
     indicator.textContent = badge.label;
-    indicator.className = `px-1.5 py-0.2 rounded text-[9px] font-mono border ${badge.classes}`;
+    indicator.className = `badge-source ${badge.classes}`;
   }
 
   updatePlayPauseButton() {
@@ -3701,6 +3699,7 @@ class SymphonyApp {
 
   applyRowPlayState(row) {
     const state = this.getSongPlayState(row.getAttribute('data-song-id'));
+    row.dataset.playState = state;
     setRowHighlight(row, state !== 'idle');
     syncRowBadge(row, state);
     setRowTitleEmphasis(row, state !== 'idle');

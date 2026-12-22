@@ -12,7 +12,7 @@
 
     <!-- PWA & Mobile Meta Tags -->
     <link rel="manifest" href="./manifest.json" />
-    <meta name="theme-color" content="#d6dce3" />
+    <meta name="theme-color" content="#F4F7FC" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -169,56 +169,341 @@
       }
 
       /* ==========================================================================
-         LIGHT "CLASSIC" THEME (grey-lavender chrome, white content, bevels, purple accent)
-         Re-skins the existing utility classes; layout is unchanged.
+         VIVID TACTILE THEME
+         Light, saturated, raised (3D) surfaces: layered shadows + bright top edge.
+         Brand colour = indigo -> violet; pink / cyan / amber are accents only.
+         To retheme, change the variables below.
          ========================================================================== */
       :root {
         color-scheme: light;
-        --bg: #aeb8c3;
-        --well: #c3cbd4;
-        --panel: #ffffff;
-        --card: #f3f5f8;
-        --control: #ffffff;
-        --border: #8794a1;
-        --border-soft: #c5ccd4;
-        --text: #1f2328;
-        --muted: #5d6670;
-        --chrome: linear-gradient(#f6f8fa, #d6dce3);
-        --button: linear-gradient(#ffffff, #d5dce4);
-        --button-pressed: linear-gradient(#cbd3dc, #e2e7ed);
-        --bevel-raised: inset 0 1px 0 #fff, 0 1px 1px rgba(31, 35, 40, .2);
-        --bevel-sunken: inset 0 1px 3px rgba(31, 35, 40, .3);
-        --hover: #d3dae2;
-        --accent: #7c3aed;
-        --shadow: rgba(31, 35, 40, .35);
-        --bad: #cf222e; --bad-border: #ff8182; --bad-bg: #ffebe9;
-        --ok: #1a7f37; --ok-border: #4ac26b; --ok-bg: #dafbe1;
+
+        /* surfaces & text */
+        --bg: #F4F7FC;
+        --panel: #FFFFFF;
+        --card: #F7F9FD;
+        --control: #FFFFFF;
+        --text: #0F172A;
+        --muted: #475569;
+        --sub: #64748B;
+
+        /* brand */
+        --primary: #3B52E2;
+        --accent: #4F46E5;
+        --primary-gradient: linear-gradient(135deg, #4338CA, #6366F1);
+        --purple-gradient: linear-gradient(135deg, #4F46E5, #8B5CF6);
+        --playing-gradient: linear-gradient(135deg, #4F46E5, #7C3AED, #9333EA);
+        --btn-gradient-plus: linear-gradient(135deg, #4F46E5, #EC4899);
+        --progress-gradient: linear-gradient(90deg, #3B52E2, #8B5CF6);
+
+        /* shape */
+        --r-lg: 14px;
+        --r-md: 10px;
+
+        /* borders */
+        --border: rgba(15, 23, 42, 0.18);
+        --border-card: 1px solid rgba(15, 23, 42, 0.12);
+        --border-soft: #E2E8F0;
+
+        /* tactile shadows */
+        --shadow-btn:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 2px 4px rgba(15, 23, 42, 0.08),
+          0 4px 8px rgba(15, 23, 42, 0.06),
+          inset 0 -1px 1px rgba(0, 0, 0, 0.08);
+        --shadow-btn-hover:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 3px 6px rgba(15, 23, 42, 0.12),
+          0 6px 12px rgba(15, 23, 42, 0.08);
+        --shadow-card:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 4px 10px rgba(15, 23, 42, 0.06),
+          0 8px 16px rgba(15, 23, 42, 0.04),
+          inset 0 -1px 1px rgba(0, 0, 0, 0.04);
+        --shadow-inset: inset 0 2px 5px rgba(15, 23, 42, 0.12), inset 0 1px 1px rgba(15, 23, 42, 0.06);
+        --shadow: rgba(15, 23, 42, 0.22);
+
+        /* legacy names used by the modal re-skin below */
+        --chrome: linear-gradient(#FFFFFF, #EEF2F9);
+        --button: linear-gradient(#FFFFFF, #EEF2F9);
+        --button-pressed: linear-gradient(#E3E8F2, #F1F4FA);
+        --bevel-raised: var(--shadow-btn);
+        --bevel-sunken: var(--shadow-inset);
+        --hover: #E8EDF7;
+
+        --bad: #E11D48; --bad-border: #FDA4AF; --bad-bg: #FFF1F2;
+        --ok: #047857; --ok-border: #6EE7B7; --ok-bg: #ECFDF5;
       }
-      body { background-image: none; background-color: var(--bg); color: var(--text); }
-      header { border-bottom-color: var(--border) !important; box-shadow: 0 1px 0 #fff inset !important; }
-      body > .fixed.bottom-0 { border-top-color: var(--border) !important; box-shadow: 0 -2px 6px rgba(31,35,40,.18) !important; }
-      ::-webkit-scrollbar-thumb { background: #9aa5b1; }
-      ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
-      .song-row { box-shadow: 0 1px 3px rgba(31,35,40,.22); }
-      #song-action-menu { box-shadow: 2px 4px 10px var(--shadow); backdrop-filter: none; }
-      body #song-action-menu button:hover:not(:disabled) { background: var(--accent); color: #fff; }
-      body #song-action-menu button:hover:not(:disabled) span { color: #fff; }
-      /* Sliders */
+
+      body {
+        background-color: var(--bg);
+        background-image:
+          radial-gradient(ellipse 70% 38% at 50% -8%, rgba(99, 102, 241, 0.10), transparent 70%),
+          radial-gradient(ellipse 50% 30% at 100% 100%, rgba(236, 72, 153, 0.05), transparent 70%);
+        background-attachment: fixed;
+        color: var(--text);
+      }
+      body ::selection { background: rgba(99, 102, 241, 0.25); color: inherit; }
+      ::-webkit-scrollbar-thumb { background: #C3CCE0; }
+      ::-webkit-scrollbar-thumb:hover { background: #8B5CF6; }
+      body input:focus, body textarea:focus, body select:focus { outline: none; }
+
+      /* ---------- Header & player dock ---------- */
+      .app-header {
+        background: linear-gradient(#FFFFFF, #EEF2F9);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+        box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(15, 23, 42, 0.06);
+      }
+      .player-dock {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(15, 23, 42, 0.14);
+        box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08), inset 0 1px 0 #fff;
+      }
+
+      /* ---------- 3D buttons ---------- */
+      .btn-3d {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        padding: 7px 14px;
+        font-weight: 600; line-height: 1.2;
+        color: var(--muted);
+        background: linear-gradient(#FFFFFF, #F1F4FA);
+        border: var(--border-card);
+        border-radius: var(--r-md);
+        box-shadow: var(--shadow-btn);
+        cursor: pointer; user-select: none;
+        transition: transform .15s ease, box-shadow .15s ease, color .15s ease, filter .15s ease;
+      }
+      .btn-3d:hover { transform: translateY(-1px); box-shadow: var(--shadow-btn-hover); color: var(--text); }
+      .btn-3d:active { transform: translateY(1px); box-shadow: var(--shadow-inset); }
+      .btn-3d.hidden { display: none; }
+      .btn-3d--blue   { background: linear-gradient(#F5F8FF, #DDE6FB); border-color: #B4C4F2; color: #3347C4; }
+      .btn-3d--tags   { background: linear-gradient(#FFF9E0, #FDE9A6); border-color: #F0C94E; color: #9A5B00; }
+      .btn-3d--refresh{ background: linear-gradient(#F2FEFF, #C9F1F7); border-color: #86D2DD; color: #0E7490; }
+      .btn-3d--primary {
+        background: var(--btn-gradient-plus); color: #fff; border-color: rgba(79, 70, 229, 0.55);
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 6px rgba(79,70,229,.28), 0 6px 14px rgba(236,72,153,.2);
+      }
+      .btn-3d--primary:hover {
+        color: #fff; filter: brightness(1.08);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 10px rgba(79,70,229,.35), 0 8px 18px rgba(236,72,153,.28);
+      }
+      .btn-3d--primary:active { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3); }
+
+      /* ---------- Search ---------- */
+      .field-input {
+        background: #fff; color: var(--text);
+        border: 1px solid rgba(15, 23, 42, 0.18);
+        box-shadow: var(--shadow-inset);
+        transition: border-color .2s, box-shadow .2s;
+      }
+      .field-input::placeholder { color: #7C8798; }
+      .field-input:focus { border-color: #818CF8; box-shadow: var(--shadow-inset), 0 0 0 3px rgba(99, 102, 241, 0.18); }
+      .search-icon { color: var(--sub); }
+
+      /* ---------- Quick filters ---------- */
+      .btn-filter {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        padding: 7px 14px; font-size: 12.5px; font-weight: 600; line-height: 1.2;
+        color: var(--text);
+        background: linear-gradient(#FFFFFF, #EEF2F9);
+        border: var(--border-card); border-radius: var(--r-md);
+        box-shadow: var(--shadow-btn);
+        cursor: pointer; user-select: none;
+        transition: transform .15s, box-shadow .15s, filter .15s;
+      }
+      .btn-filter:hover { transform: translateY(-1px); box-shadow: var(--shadow-btn-hover); }
+      .btn-filter:active { transform: translateY(1px); box-shadow: var(--shadow-inset); }
+      .btn-filter .badge-count {
+        min-width: 22px; padding: 1px 8px; border-radius: 999px; text-align: center;
+        font-size: 11px; font-weight: 700;
+        background: rgba(15, 23, 42, 0.08);
+      }
+      .btn-filter--offline { background: linear-gradient(#EFFBFF, #D3EEFA); border-color: #9CD3EC; color: #0369A1; }
+      .btn-filter--offline .badge-count { background: rgba(3, 105, 161, 0.14); }
+      .btn-filter--all.is-active {
+        background: var(--primary-gradient); color: #fff; border-color: #312E81;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 3px 8px rgba(67,56,202,.35);
+      }
+      .btn-filter--offline.is-active {
+        background: linear-gradient(135deg, #0891B2, #06B6D4); color: #fff; border-color: #0E7490;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 3px 8px rgba(8,145,178,.35);
+      }
+      .btn-filter.is-active .badge-count { background: rgba(255, 255, 255, 0.26); }
+      .btn-filter--mode { background: linear-gradient(#F8FAFC, #E9EEF5); border-color: #CBD5E1; padding: 7px 12px; }
+      .btn-filter--mode .mode-label { font-weight: 500; color: var(--sub); }
+      .btn-filter--mode .mode-value { font-weight: 700; color: var(--text); }
+
+      /* ---------- Tag cloud ---------- */
+      .tags-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+      .tag-chip {
+        display: inline-flex; align-items: center; gap: 3px;
+        font-size: 12px; font-weight: 500; line-height: 1.2;
+        padding: 4px 11px; border-radius: 999px; border: 1px solid;
+        cursor: pointer; user-select: none;
+        transition: transform .12s ease, box-shadow .12s ease;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 2px rgba(15,23,42,.08);
+      }
+      .tag-chip:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 3px 6px rgba(15,23,42,.12); }
+      .tag-chip .tag-count { font-size: 11px; opacity: .72; }
+      .tag-coral  { background: #FFE4E6; border-color: #FDA4AF; color: #BE123C; }
+      .tag-blue   { background: #DBEAFE; border-color: #93C5FD; color: #1D4ED8; }
+      .tag-green  { background: #D1FAE5; border-color: #6EE7B7; color: #047857; }
+      .tag-indigo { background: #E0E7FF; border-color: #A5B4FC; color: #4338CA; }
+      .tag-yellow { background: #FEF3C7; border-color: #FCD34D; color: #B45309; }
+      .tag-purple { background: #F3E8FF; border-color: #D8B4FE; color: #7E22CE; }
+      .tag-orange { background: #FFEDD5; border-color: #FDBA74; color: #C2410C; }
+      .tag-cyan   { background: #CFFAFE; border-color: #67E8F9; color: #0E7490; }
+      .tag-pink   { background: #FCE7F3; border-color: #F9A8D4; color: #BE185D; }
+      .tag-chip.is-empty { opacity: .6; }
+      /* selected = solid gradient, pressed in */
+      .tag-chip.is-selected {
+        background: var(--purple-gradient); border-color: #3730A3; color: #fff; opacity: 1;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,.28), 0 1px 0 #fff;
+      }
+      .tag-chip.is-selected .tag-count { opacity: .85; }
+
+      /* ---------- Section title ---------- */
+      .section-title { font-size: 13px; font-weight: 700; color: var(--text); }
+
+      /* ---------- Song rows ---------- */
+      #songs-list-container { padding: 6px 6px 16px; }
+      .song-row {
+        position: relative;
+        background: #fff; border: var(--border-card); border-radius: var(--r-lg);
+        box-shadow: var(--shadow-card);
+        transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      }
+      .song-row--idle:hover {
+        transform: translateY(-1px);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 14px rgba(15,23,42,.10), 0 10px 20px rgba(15,23,42,.06);
+      }
+      .song-title { color: var(--text); }
+      .song-duration { font-size: 12px; font-weight: 600; font-family: 'JetBrains Mono', monospace; color: var(--sub); }
+      .song-tag {
+        display: inline-block; font-size: 11px; font-weight: 500; line-height: 1.5;
+        color: #4338CA; background: rgba(79, 70, 229, 0.08);
+        border: 1px solid rgba(79, 70, 229, 0.2); padding: 0 8px; border-radius: 999px;
+      }
+      .offline-status--ok { color: var(--ok); }
+      .offline-status--busy { color: var(--accent); }
+
+      .play-btn {
+        color: var(--primary); background: linear-gradient(#FFFFFF, #EEF2F9);
+        border: 1px solid rgba(15, 23, 42, 0.14); box-shadow: var(--shadow-btn);
+        transition: transform .15s, box-shadow .15s, background .15s, color .15s;
+      }
+      .play-btn:hover { transform: scale(1.07); background: linear-gradient(#FFFFFF, #E4ECFF); box-shadow: inset 0 1px 0 #fff, 0 3px 8px rgba(59, 82, 226, 0.28); }
+      .play-btn:active { transform: scale(.95); box-shadow: var(--shadow-inset); }
+      .more-btn { color: var(--sub); background: transparent; transition: background .15s, color .15s; }
+      .more-btn:hover { background: #EDF1F8; color: var(--text); }
+
+      /* playing / paused row */
+      .song-row--active {
+        background: var(--playing-gradient);
+        border-color: rgba(255, 255, 255, 0.35);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.4),
+          0 0 0 2px rgba(103, 232, 249, 0.55),
+          0 0 18px rgba(34, 211, 238, 0.35),
+          0 8px 22px rgba(79, 70, 229, 0.32);
+      }
+      .song-row--active .song-title { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18); }
+      .song-row--active .song-duration { color: rgba(255, 255, 255, 0.88); }
+      .song-row--active .song-tag { color: #fff; background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.3); }
+      .song-row--active .play-btn {
+        background: #fff; color: #7C3AED; border-color: #fff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      }
+      .song-row--active .more-btn { color: rgba(255, 255, 255, 0.85); }
+      .song-row--active .more-btn:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+      .song-row--active .offline-status { color: #A7F3D0; }
+      .song-row--active .offline-status--busy { color: #fff; }
+
+      .status-badge {
+        display: inline-block; padding: 2px 8px; border-radius: 5px;
+        font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1.5;
+        color: #fff; background: #EC4899; box-shadow: 0 2px 5px rgba(236, 72, 153, 0.4);
+      }
+      .status-badge--playing { animation: badge-pulse 1.6s ease-in-out infinite; }
+      @keyframes badge-pulse { 50% { opacity: .75; } }
+
+      /* mini equalizer (visible only on the current song; frozen when paused) */
+      .wave-anim { display: none; align-items: flex-end; gap: 3px; height: 18px; margin: 0 6px 0 8px; flex-shrink: 0; }
+      .song-row--active .wave-anim { display: flex; }
+      .wave-bar { width: 3px; height: 5px; border-radius: 2px; background: rgba(255, 255, 255, 0.92); animation: wave-bounce 0.9s ease-in-out infinite alternate; }
+      .wave-bar:nth-child(2) { animation-delay: .2s; }
+      .wave-bar:nth-child(3) { animation-delay: .4s; }
+      .wave-bar:nth-child(4) { animation-delay: .1s; }
+      .song-row[data-play-state="paused"] .wave-bar { animation-play-state: paused; }
+      @keyframes wave-bounce { 0% { height: 4px; } 100% { height: 18px; } }
+      @media (prefers-reduced-motion: reduce) { .wave-bar, .status-badge--playing { animation: none; } }
+
+      /* ---------- Player bar ---------- */
+      .time-stamp { color: var(--muted); }
+      .current-title { color: var(--text); }
+      .badge-source {
+        display: inline-block; font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+        padding: 1px 7px; border-radius: 5px; border: 1px solid; letter-spacing: .03em;
+      }
+      .badge-source--waiting { background: #F1F5F9; border-color: #CBD5E1; color: #64748B; }
+      .badge-source--stream  { background: #EEF2FF; border-color: #C7D2FE; color: #4F46E5; }
+      .badge-source--offline { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+      .badge-source--demo    { background: #FFFBEB; border-color: #FDE68A; color: #B45309; }
+
+      .ctl-btn {
+        position: relative;
+        width: 38px; height: 38px; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
+        color: var(--muted); background: linear-gradient(#FFFFFF, #EEF2F9);
+        border: var(--border-card); box-shadow: var(--shadow-btn);
+        transition: transform .15s, box-shadow .15s, color .15s;
+      }
+      .ctl-btn--sm { width: 34px; height: 34px; }
+      .ctl-btn:hover { color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-btn-hover); }
+      .ctl-btn:active { transform: translateY(1px); box-shadow: var(--shadow-inset); }
+      .ctl-btn.is-on { color: var(--accent); background: linear-gradient(#E4E7FF, #F1F2FF); border-color: #A5B4FC; box-shadow: var(--shadow-inset); }
+      .loop-badge { position: absolute; top: -3px; right: -3px; font: 700 9px/1 'JetBrains Mono', monospace; }
+      .loop-badge--on { color: #fff; background: var(--accent); padding: 2px 4px; border-radius: 999px; }
+      .loop-badge--off { color: #94A3B8; }
+
+      .play-main {
+        color: #fff; background: var(--purple-gradient); border: 0;
+        box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(139, 92, 246, 0.5), 0 6px 14px rgba(79, 70, 229, 0.4), inset 0 1px 0 rgba(255,255,255,.4);
+        transition: transform .15s, filter .15s;
+      }
+      .play-main:hover { filter: brightness(1.1); transform: scale(1.04); }
+      .play-main:active { transform: scale(.95); }
+      .mute-btn { color: var(--sub); transition: color .15s; }
+      .mute-btn:hover { color: var(--accent); }
+
+      /* sliders: gradient fill, white thumb with violet ring */
       input[type="range"].player-slider {
-        background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--range-progress, 0%), #dde2e8 var(--range-progress, 0%), #dde2e8 100%);
-        border: 1px solid var(--border); box-shadow: var(--bevel-sunken);
+        background: linear-gradient(to right, #3B52E2 0%, #8B5CF6 var(--range-progress, 0%), #E2E8F0 var(--range-progress, 0%), #E2E8F0 100%);
+        border: 0; box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.18);
       }
-      input[type="range"].player-slider:hover { border-color: var(--accent); }
+      input[type="range"].player-slider:hover { border: 0; }
       input[type="range"].player-slider::-webkit-slider-thumb {
-        background: var(--accent); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(31,35,40,.55);
+        width: 16px; height: 16px; margin-top: -5px; box-sizing: border-box;
+        background: #fff; border: 3px solid #8B5CF6; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.3);
       }
       input[type="range"].player-slider::-moz-range-thumb {
-        background: var(--accent); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(31,35,40,.55);
+        width: 16px; height: 16px; box-sizing: border-box;
+        background: #fff; border: 3px solid #8B5CF6; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.3);
       }
-      input[type="range"].player-slider::-moz-range-track { background: #dde2e8; border: 1px solid var(--border); }
-      input[type="range"].player-slider::-moz-range-progress { background: var(--accent); }
-      body input:focus, body textarea:focus, body select:focus { outline: 1px solid var(--accent); }
-      body ::selection { background: rgba(124,58,237,.3); color: inherit; }
+      input[type="range"].player-slider::-moz-range-track { background: #E2E8F0; border: 0; }
+      input[type="range"].player-slider::-moz-range-progress { background: var(--progress-gradient); }
+
+      #song-action-menu { box-shadow: 0 8px 24px var(--shadow); backdrop-filter: none; border-radius: var(--r-md); }
+      body #song-action-menu button:hover:not(:disabled) { background: var(--purple-gradient); color: #fff; }
+      body #song-action-menu button:hover:not(:disabled) span { color: #fff; }
+
+      /* ==========================================================================
+         MODALS / SECONDARY SCREENS
+         These still use the original dark Tailwind utility classes; they are
+         re-mapped to the light theme here.
+         ========================================================================== */
 
       body .bg-\[\#140F27\], body .bg-\[\#130E24\], body .bg-\[\#18122E\] { background: var(--panel); }
       body .bg-\[\#140F27\]\/60, body .bg-\[\#140F27\]\/80 { background: var(--card); }
@@ -250,12 +535,12 @@
       body .hover\:bg-amber-950\/40:hover { background:#fff3d6; }
       body .hover\:bg-red-950\/50:hover { background: var(--bad-bg); }
       body .bg-purple-500, body .bg-purple-600, body .bg-purple-800, body .bg-red-600, body .bg-amber-600, body .bg-emerald-600 { color:#fff; }
-      body .bg-purple-500 { background:#8b5cf6; }
-      body .bg-purple-600 { background: var(--accent); }
-      body .bg-purple-800 { background:#6d28d9; }
+      body .bg-purple-500 { background: var(--purple-gradient); }
+      body .bg-purple-600 { background: var(--primary-gradient); }
+      body .bg-purple-800 { background: linear-gradient(135deg, #4338CA, #5B21B6); }
       body .hover\:bg-purple-500:hover, body .hover\:bg-purple-600:hover, body .hover\:bg-purple-700:hover, body .hover\:bg-purple-800:hover, body .hover\:bg-red-500:hover, body .hover\:bg-emerald-500:hover, body .hover\:bg-amber-500:hover { color:#fff; }
-      body .hover\:bg-purple-500:hover { background:#8b5cf6; }
-      body .hover\:bg-purple-600:hover { background:var(--accent); }
+      body .hover\:bg-purple-500:hover { background: var(--purple-gradient); }
+      body .hover\:bg-purple-600:hover { background: var(--primary-gradient); }
       body .hover\:bg-purple-700:hover { background:#6d28d9; }
       body .hover\:bg-purple-800:hover { background:#5b21b6; }
       body .border-purple-800\/40, body .border-purple-800\/50, body .border-purple-800\/60, body .border-purple-800, body .border-purple-700\/50, body .border-purple-700\/60, body .border-purple-600\/60, body .border-purple-850\/60 { border-color: var(--border); }
@@ -290,96 +575,73 @@
       body .fill-white { fill: currentColor; }
       body .bg-purple-600 .fill-white, body .bg-purple-800 .fill-white, body .bg-purple-500 .fill-white, body #btn-player-play-pause .fill-white, body .btn-play-song[data-playing-state="playing"] .fill-white, body .btn-play-song[data-playing-state="paused"] .fill-white { fill:#fff; }
       body .selection\:text-white ::selection {  }
-      /* ---- Refinements: neutral classic chrome, solid raised accent buttons, clearly "pressed" selections ---- */
-      body .bg-\[\#18132A\], body .bg-\[\#1D1438\], body .bg-\[\#20183B\], body .bg-\[\#241A45\] { border: 1px solid var(--border); }
-      /* primary buttons: solid colour (no gradient), bevelled edge */
-      body .bg-purple-600, body .bg-purple-500, body .bg-purple-800 {
-        border: 1px solid #5b21b6;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 1px 2px rgba(31,35,40,.45);
-      }
-      body .bg-purple-600:active, body .bg-purple-500:active { box-shadow: inset 0 2px 4px rgba(0,0,0,.45); }
-      /* selected toggles (filters, tag chips, tag-mode) look pushed in */
-      body #filter-all.bg-purple-600, body #filter-offline.bg-purple-600,
-      body #tag-chips-wrapper .bg-purple-600 {
-        background: #6d28d9; border: 1px solid #4c1d95; color: #fff;
-        box-shadow: inset 0 2px 4px rgba(0,0,0,.5), 0 1px 0 #fff;
-      }
-      /* toggled-on icon buttons (shuffle / loop one) */
-      body .bg-purple-900\/60 { background: #dccffa; border-color: var(--accent); box-shadow: var(--bevel-sunken); }
-      /* song rows: crisp raised cards */
-      body .song-row { border: 1px solid var(--border); box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(31,35,40,.3); }
-      body .song-row.border-2 { border: 2px solid var(--accent); background: #e6defa; box-shadow: inset 0 0 0 1px #fff, 0 2px 5px rgba(31,35,40,.35); }
-      /* tag chips on rows */
-      body .song-row .bg-purple-950\/70 { background: #ede9fe; border-color: #b8a5ea; color: #4c1d95; }
-      /* section dividers and header use crisp neutral lines */
-      header, body > .fixed.bottom-0 { background: var(--chrome) !important; }
 
-      /* ---- Round 3: readable badges, neutral (non-purple) field borders, neutral labels ---- */
-      body .bg-purple-800[class*="text-purple"], body .bg-purple-600[class*="text-purple"],
-      body .bg-purple-500[class*="text-purple"] { color: #fff; }
-      body input[class], body select[class], body textarea[class] { border-color: var(--border); }
-      body input[class]:focus, body select[class]:focus, body textarea[class]:focus {
-        border-color: #3d454e; outline: none;
-        box-shadow: var(--bevel-sunken), 0 0 0 2px rgba(61, 69, 78, .25);
+      /* ---- Modal refinements: raised gradient primaries, soft bordered fields ---- */
+      body .bg-\[\#18132A\], body .bg-\[\#1D1438\], body .bg-\[\#20183B\], body .bg-\[\#241A45\] { border: var(--border-card); border-radius: var(--r-md); }
+      body .bg-purple-600, body .bg-purple-500, body .bg-purple-800 {
+        border: 1px solid #3730A3;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 8px rgba(79,70,229,.28);
+        transition: filter .15s, transform .15s, box-shadow .15s;
       }
-      body #upload-dropzone { border-color: var(--border); background: var(--card); }
-      body #upload-dropzone:hover { border-color: #3d454e; background: #fff; }
-      body .hover\:border-purple-500:hover { border-color: #3d454e; }
+      body .hover\:bg-purple-500:hover, body .hover\:bg-purple-600:hover, body .hover\:bg-purple-700:hover { filter: brightness(1.1); }
+      body .bg-purple-600:active, body .bg-purple-500:active { box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+      body .bg-purple-900\/60 { background: #E4E7FF; border-color: #A5B4FC; box-shadow: var(--shadow-inset); }
+      body input[class], body select[class], body textarea[class] { border-color: var(--border); }
+      body input[class]:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+      body select[class], body textarea[class] { box-shadow: var(--shadow-inset); }
+      body input[class]:focus, body select[class]:focus, body textarea[class]:focus {
+        border-color: #818CF8; outline: none;
+        box-shadow: var(--shadow-inset), 0 0 0 3px rgba(99, 102, 241, .18);
+      }
+      body #upload-dropzone { border-color: #B7C0D6; background: var(--card); }
+      body #upload-dropzone:hover { border-color: var(--accent); background: #fff; }
+      body .hover\:border-purple-500:hover { border-color: var(--accent); }
       body .text-purple-300\/60 { color: var(--muted); font-weight: 600; }
       body svg.lucide-chevron-down { color: var(--muted); }
-
-      /* ---- Selected song: soft purple glow ---- */
-      body .song-row.border-2 {
-        box-shadow: inset 0 0 0 1px #fff,
-                    0 0 0 3px rgba(124, 58, 237, .20),
-                    0 0 16px 3px rgba(124, 58, 237, .50),
-                    0 3px 6px rgba(31, 35, 40, .30);
-      }
-      /* room so the glow is not clipped by the scroll area */
-      #songs-list-container { padding: 6px 6px 16px; }
+      body #songs-empty-state { box-shadow: var(--shadow-card); border-radius: var(--r-lg); }
 
     </style>
   </head>
-  <body class="h-screen h-[100dvh] flex flex-col font-sans selection:bg-purple-600/40 selection:text-white overflow-hidden bg-[#0B0813] text-white">
+  <body class="h-screen h-[100dvh] flex flex-col font-sans overflow-hidden">
 
     <!-- Clean Minimalist Header (Fixed Top) -->
-    <header class="flex-shrink-0 border-b border-purple-900/40 bg-[#0B0813]/85 backdrop-blur-xl px-4 sm:px-6 py-2.5 z-30 shadow-lg shadow-purple-950/20">
+    <header class="app-header flex-shrink-0 px-4 sm:px-6 py-2.5 z-30">
       <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
         
         <!-- Clean Action Buttons -->
         <div class="flex items-center justify-end gap-2 w-full flex-wrap">
           <!-- Download All Filtered to Offline Button -->
-          <button id="btn-download-filtered" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#18132A] hover:bg-[#221A3B] text-zinc-300 hover:text-white text-xs sm:text-sm font-medium border border-purple-800/40 transition shadow-sm" title="Tải toàn bộ danh sách đang hiển thị về nghe offline">
-            <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5 text-purple-400"></i>
+          <button id="btn-download-filtered" class="btn-3d btn-3d--blue text-xs sm:text-sm" title="Tải toàn bộ danh sách đang hiển thị về nghe offline">
+            <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Tải Offline</span>
           </button>
 
           <!-- Manage Tags Button -->
-          <button id="btn-open-tag-manager" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#18132A] hover:bg-[#221A3B] text-zinc-300 hover:text-white text-xs sm:text-sm font-medium border border-purple-800/40 transition shadow-sm" title="Quản lý thẻ tags">
-            <i data-lucide="tag" class="w-3.5 h-3.5 text-purple-400"></i>
+          <button id="btn-open-tag-manager" class="btn-3d btn-3d--tags text-xs sm:text-sm" title="Quản lý thẻ tags">
+            <i data-lucide="tag" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Tags</span>
           </button>
 
           <!-- Sync Button -->
-          <button id="btn-sync" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#18132A] hover:bg-[#221A3B] text-zinc-300 hover:text-white text-xs sm:text-sm font-medium border border-purple-800/40 transition shadow-sm" title="Làm mới từ R2">
-            <i id="sync-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-purple-400"></i>
+          <button id="btn-sync" class="btn-3d btn-3d--refresh text-xs sm:text-sm" title="Làm mới từ R2">
+            <i id="sync-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Làm mới</span>
           </button>
 
           <!-- Upload Track Button -->
-          <button id="btn-open-upload" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-semibold transition shadow-md shadow-purple-600/30" title="Tải nhạc lên Cloudflare R2">
-            <i data-lucide="plus" class="w-4 h-4 text-white"></i>
+          <button id="btn-open-upload" class="btn-3d btn-3d--primary text-xs sm:text-sm" title="Tải nhạc lên Cloudflare R2">
+            <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Tải nhạc</span>
           </button>
 
           <!-- Settings Button -->
-          <button id="btn-open-settings" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#18132A] hover:bg-[#221A3B] text-zinc-300 hover:text-white text-xs sm:text-sm font-medium border border-purple-800/40 transition shadow-sm" title="Cài đặt kết nối R2">
-            <i data-lucide="settings" class="w-3.5 h-3.5 text-purple-400"></i>
+          <button id="btn-open-settings" class="btn-3d  text-xs sm:text-sm" title="Cài đặt kết nối R2">
+            <i data-lucide="settings" class="w-4 h-4"></i>
             <span class="hidden md:inline">Cài đặt</span>
           </button>
 
           <!-- PWA Install Button -->
-          <button id="btn-install-pwa" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-purple-900/60 hover:bg-purple-800 text-white text-xs sm:text-sm font-medium border border-purple-700/50 transition shadow-sm">
+          <button id="btn-install-pwa" class="btn-3d btn-3d--blue hidden text-xs sm:text-sm">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Cài đặt App</span>
           </button>
@@ -398,12 +660,12 @@
           
           <!-- Clean Search Input -->
           <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="search-icon w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input 
               id="search-input" 
               type="text" 
               placeholder="Tìm kiếm bài hát, tên file hoặc tag..." 
-              class="w-full pl-9 pr-8 py-2 rounded-lg bg-[#18132A]/90 border border-purple-800/40 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400 focus:bg-[#1E1738] shadow-sm transition"
+              class="field-input w-full pl-10 pr-8 py-2.5 rounded-xl text-sm focus:outline-none"
             />
             <button id="search-clear" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white" title="Xoá tìm kiếm">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -413,22 +675,22 @@
           <!-- Quick Filter Buttons -->
           <div class="flex items-center gap-2">
             <!-- All Filter -->
-            <button id="filter-all" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 text-white font-medium text-xs transition shadow-md shadow-purple-900/40">
+            <button id="filter-all" class="btn-filter btn-filter--all is-active flex-1 sm:flex-initial">
               <span>Tất cả</span>
-              <span id="badge-all-count" class="px-1.5 py-0.2 rounded-full bg-purple-950 text-white border border-purple-700/60 text-[11px]">0</span>
+              <span id="badge-all-count" class="badge-count">0</span>
             </button>
 
             <!-- Offline Filter -->
-            <button id="filter-offline" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18132A] text-zinc-300 hover:text-white hover:bg-[#221A3B] font-medium text-xs border border-purple-800/40 transition shadow-sm">
-              <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-purple-400"></i>
+            <button id="filter-offline" class="btn-filter btn-filter--offline flex-1 sm:flex-initial">
+              <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
               <span>Offline</span>
-              <span id="badge-offline-count" class="px-1.5 py-0.2 rounded-full bg-[#241A45] text-[11px] text-zinc-300 border border-purple-800/40">0</span>
+              <span id="badge-offline-count" class="badge-count">0</span>
             </button>
 
             <!-- Tag Mode Toggle -->
-            <button id="btn-tag-mode-toggle" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#18132A] text-zinc-300 hover:text-white hover:bg-[#221A3B] text-xs border border-purple-800/40 transition shadow-sm" title="Chuyển chế độ lọc Tags: Bất kỳ (HOẶC) / Tất cả (VÀ)">
-              <span class="text-[11px] text-zinc-400">Khớp:</span>
-              <span id="tag-mode-text" class="font-medium text-white">HOẶC</span>
+            <button id="btn-tag-mode-toggle" class="btn-filter btn-filter--mode" title="Chuyển chế độ lọc Tags: Bất kỳ (HOẶC) / Tất cả (VÀ)">
+              <span class="mode-label">Khớp:</span>
+              <span id="tag-mode-text" class="mode-value">HOẶC</span>
             </button>
           </div>
 
@@ -436,8 +698,8 @@
 
         <!-- Minimal Tag Chips -->
         <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
-          <span class="text-xs text-purple-300/60 font-medium mr-1 flex-shrink-0">Tags:</span>
-          <div id="tag-chips-wrapper" class="flex items-center gap-1.5 flex-wrap max-h-16 sm:max-h-20 overflow-y-auto pr-1">
+          <span class="tags-label flex-shrink-0">Tags:</span>
+          <div id="tag-chips-wrapper" class="flex items-center gap-1.5 flex-wrap max-h-[4.75rem] sm:max-h-24 overflow-y-auto pr-1 py-0.5">
             <span class="text-xs text-purple-400/40">Chưa có tag nào</span>
           </div>
         </div>
@@ -450,7 +712,7 @@
         <!-- Header row (Fixed above the list) -->
         <div class="flex-shrink-0 flex items-center justify-between px-1 py-0.5 text-xs text-zinc-400">
           <div class="flex items-center gap-1.5">
-            <span class="font-medium text-white">Danh Sách Bài Hát</span>
+            <span class="section-title">Danh Sách Bài Hát</span>
             <span id="filtered-songs-count" class="text-zinc-400 font-medium">(0 bài)</span>
           </div>
           <span class="hidden sm:inline text-zinc-400">Tự động ưu tiên bản lưu Offline nếu có</span>
@@ -476,13 +738,13 @@
               Kết nối tới Cloudflare R2 để tải nhạc hoặc nghe thử các bài hát mẫu.
             </p>
             <div class="flex items-center justify-center gap-2.5 flex-wrap">
-              <button id="btn-empty-demo" class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium transition flex items-center gap-1.5 shadow-md shadow-purple-900/40">
+              <button id="btn-empty-demo" class="btn-3d btn-3d--primary text-xs">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Nghe thử Demo (3 bài)
               </button>
-              <button id="btn-empty-upload" class="px-3.5 py-1.5 rounded-lg bg-[#18132A] hover:bg-[#221A3B] text-zinc-300 hover:text-white text-xs font-medium border border-purple-800/40 transition flex items-center gap-1.5 shadow-sm">
+              <button id="btn-empty-upload" class="btn-3d text-xs">
                 <i data-lucide="plus" class="w-3.5 h-3.5 text-purple-400"></i> Tải nhạc lên
               </button>
-              <button id="btn-empty-settings" class="px-3.5 py-1.5 rounded-lg bg-[#18132A] hover:bg-[#221A3B] text-zinc-300 hover:text-white text-xs font-medium border border-purple-800/40 transition flex items-center gap-1.5 shadow-sm">
+              <button id="btn-empty-settings" class="btn-3d text-xs">
                 <i data-lucide="settings" class="w-3.5 h-3.5 text-purple-400"></i> Cài đặt R2
               </button>
             </div>
@@ -494,12 +756,12 @@
     </main>
 
     <!-- Sleek Minimalist Sticky Bottom Audio Player Bar -->
-    <div class="fixed bottom-0 inset-x-0 z-40 bg-[#0B0813]/90 border-t border-purple-900/50 px-4 sm:px-6 py-2.5 backdrop-blur-xl shadow-2xl">
+    <div class="player-dock fixed bottom-0 inset-x-0 z-40 px-4 sm:px-6 py-2.5">
       <div class="max-w-6xl mx-auto flex flex-col gap-1.5">
 
         <!-- Progress Seek Slider & Time -->
         <div class="flex items-center gap-3">
-          <span id="player-current-time" class="text-[11px] font-mono text-white font-semibold w-9 text-right">00:00</span>
+          <span id="player-current-time" class="time-stamp text-[11px] font-mono font-semibold w-9 text-right">00:00</span>
           
           <div class="relative flex-1 flex items-center">
             <input 
@@ -514,7 +776,7 @@
             />
           </div>
 
-          <span id="player-total-duration" class="text-[11px] font-mono text-zinc-400 w-9">00:00</span>
+          <span id="player-total-duration" class="time-stamp text-[11px] font-mono font-semibold w-9">00:00</span>
         </div>
 
         <!-- Controls & Track Info -->
@@ -523,9 +785,9 @@
           <!-- Left: Current Track Info -->
           <div class="flex items-center min-w-0 flex-1 sm:max-w-xs">
             <div class="min-w-0 flex-1">
-              <div id="player-track-title" class="text-xs sm:text-sm font-semibold text-white truncate">Chưa chọn bài hát</div>
+              <div id="player-track-title" class="current-title text-xs sm:text-sm font-semibold truncate">Chưa chọn bài hát</div>
               <div class="flex items-center gap-1.5 text-[10px] text-zinc-400 font-mono mt-0.5">
-                <span id="player-source-indicator" class="px-1.5 py-0.2 rounded bg-purple-950/80 text-purple-300 border border-purple-800/50 font-medium">CHỜ PHÁT</span>
+                <span id="player-source-indicator" class="badge-source badge-source--waiting">CHỜ PHÁT</span>
               </div>
             </div>
           </div>
@@ -533,35 +795,35 @@
           <!-- Center: Transport Buttons -->
           <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             <!-- Shuffle -->
-            <button id="btn-player-shuffle" class="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-purple-900/30 transition" title="Bật phát ngẫu nhiên (Đang tắt)" aria-pressed="false">
+            <button id="btn-player-shuffle" class="ctl-btn ctl-btn--sm" title="Bật phát ngẫu nhiên (Đang tắt)" aria-pressed="false">
               <i data-lucide="shuffle" class="w-4 h-4"></i>
             </button>
 
             <!-- Previous -->
-            <button id="btn-player-prev" class="p-1.5 rounded-md text-zinc-300 hover:text-white hover:bg-purple-900/30 transition" title="Bài trước">
-              <i data-lucide="skip-back" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            <button id="btn-player-prev" class="ctl-btn" title="Bài trước">
+              <i data-lucide="skip-back" class="w-4 h-4 fill-current"></i>
             </button>
 
             <!-- Play / Pause -->
-            <button id="btn-player-play-pause" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center shadow-lg shadow-purple-600/50 transition active:scale-95" title="Phát" aria-label="Phát" data-playing-state="paused">
-              <i id="player-play-icon" data-lucide="play" class="w-4 h-4 sm:w-5 sm:h-5 fill-white ml-0.5"></i>
+            <button id="btn-player-play-pause" class="play-main w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center" title="Phát" aria-label="Phát" data-playing-state="paused">
+              <i id="player-play-icon" data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
             </button>
 
             <!-- Next -->
-            <button id="btn-player-next" class="p-1.5 rounded-md text-zinc-300 hover:text-white hover:bg-purple-900/30 transition" title="Bài tiếp theo">
-              <i data-lucide="skip-forward" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            <button id="btn-player-next" class="ctl-btn" title="Bài tiếp theo">
+              <i data-lucide="skip-forward" class="w-4 h-4 fill-current"></i>
             </button>
 
             <!-- Loop Mode (All / One / None) -->
-            <button id="btn-player-loop" class="p-1.5 rounded-md text-zinc-300 hover:text-white bg-purple-950/60 hover:bg-purple-900/60 border border-purple-800/40 transition relative" title="Chế độ lặp: Toàn bộ danh sách (Bấm để lặp 1 bài)" aria-label="Lặp lại toàn bộ danh sách">
+            <button id="btn-player-loop" class="ctl-btn ctl-btn--sm is-on relative" title="Chế độ lặp: Toàn bộ danh sách (Bấm để lặp 1 bài)" aria-label="Lặp lại toàn bộ danh sách">
               <i id="player-loop-icon" data-lucide="repeat" class="w-4 h-4"></i>
-              <span id="player-loop-badge" class="absolute -top-1 -right-1 text-[9px] font-mono font-bold text-purple-300">A</span>
+              <span id="player-loop-badge" class="loop-badge loop-badge--on">A</span>
             </button>
           </div>
 
           <!-- Right: Volume Fader & Mute -->
           <div class="hidden sm:flex items-center gap-2 flex-1 justify-end max-w-xs">
-            <button id="btn-player-mute" class="text-zinc-400 hover:text-white" title="Bật/Tắt tiếng">
+            <button id="btn-player-mute" class="mute-btn" title="Bật/Tắt tiếng">
               <i id="volume-icon" data-lucide="volume-2" class="w-4 h-4"></i>
             </button>
             <input 
@@ -574,7 +836,7 @@
               class="w-20 lg:w-24 cursor-pointer player-slider"
               title="Âm lượng"
             />
-            <span id="volume-level-text" class="text-[10px] font-mono text-zinc-400 w-6">85%</span>
+            <span id="volume-level-text" class="time-stamp text-[11px] font-mono font-semibold w-9 text-right">85%</span>
           </div>
 
         </div>
