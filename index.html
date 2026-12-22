@@ -314,6 +314,20 @@
       /* section dividers and header use crisp neutral lines */
       header, body > .fixed.bottom-0 { background: var(--chrome) !important; }
 
+      /* ---- Round 3: readable badges, neutral (non-purple) field borders, neutral labels ---- */
+      body .bg-purple-800[class*="text-purple"], body .bg-purple-600[class*="text-purple"],
+      body .bg-purple-500[class*="text-purple"] { color: #fff; }
+      body input[class], body select[class], body textarea[class] { border-color: var(--border); }
+      body input[class]:focus, body select[class]:focus, body textarea[class]:focus {
+        border-color: #3d454e; outline: none;
+        box-shadow: var(--bevel-sunken), 0 0 0 2px rgba(61, 69, 78, .25);
+      }
+      body #upload-dropzone { border-color: var(--border); background: var(--card); }
+      body #upload-dropzone:hover { border-color: #3d454e; background: #fff; }
+      body .hover\:border-purple-500:hover { border-color: #3d454e; }
+      body .text-purple-300\/60 { color: var(--muted); font-weight: 600; }
+      body svg.lucide-chevron-down { color: var(--muted); }
+
     </style>
   </head>
   <body class="h-screen h-[100dvh] flex flex-col font-sans selection:bg-purple-600/40 selection:text-white overflow-hidden bg-[#0B0813] text-white">
