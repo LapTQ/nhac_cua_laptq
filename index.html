@@ -12,10 +12,10 @@
 
     <!-- PWA & Mobile Meta Tags -->
     <link rel="manifest" href="./manifest.json" />
-    <meta name="theme-color" content="#0B0813" />
+    <meta name="theme-color" content="#d8d4e5" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Nhạc của Lập" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -167,6 +167,129 @@
         transform: scale(1.25);
         box-shadow: 0 0 14px rgba(192, 132, 252, 1), 0 0 4px #fff;
       }
+
+      /* ==========================================================================
+         LIGHT "CLASSIC" THEME (grey-lavender chrome, white content, bevels, purple accent)
+         Re-skins the existing utility classes; layout is unchanged.
+         ========================================================================== */
+      :root {
+        color-scheme: light;
+        --bg: #b4aec7;
+        --well: #cbc6da;
+        --panel: #ffffff;
+        --card: #f4f2f9;
+        --control: #ffffff;
+        --border: #857e9c;
+        --border-soft: #cdc8dc;
+        --text: #1f1b2e;
+        --muted: #5e5875;
+        --chrome: linear-gradient(#f8f7fb, #d8d4e5);
+        --button: linear-gradient(#ffffff, #d9d4e6);
+        --button-pressed: linear-gradient(#cdc7dc, #e3dfee);
+        --bevel-raised: inset 0 1px 0 #fff, 0 1px 1px rgba(31, 27, 46, .2);
+        --bevel-sunken: inset 0 1px 3px rgba(31, 27, 46, .3);
+        --hover: #d9d4e6;
+        --accent: #7c3aed;
+        --shadow: rgba(31, 27, 46, .35);
+        --bad: #cf222e; --bad-border: #ff8182; --bad-bg: #ffebe9;
+        --ok: #1a7f37; --ok-border: #4ac26b; --ok-bg: #dafbe1;
+      }
+      body { background-image: none; background-color: var(--bg); color: var(--text); }
+      header { border-bottom-color: var(--border) !important; box-shadow: 0 1px 0 #fff inset !important; }
+      body > .fixed.bottom-0 { border-top-color: var(--border) !important; box-shadow: 0 -2px 6px rgba(31,27,46,.18) !important; }
+      ::-webkit-scrollbar-thumb { background: #aaa3c2; }
+      ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+      .song-row { box-shadow: 0 1px 3px rgba(31,27,46,.22); }
+      #song-action-menu { box-shadow: 2px 4px 10px var(--shadow); backdrop-filter: none; }
+      body #song-action-menu button:hover:not(:disabled) { background: var(--accent); color: #fff; }
+      body #song-action-menu button:hover:not(:disabled) span { color: #fff; }
+      /* Sliders */
+      input[type="range"].player-slider {
+        background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--range-progress, 0%), #d3cde4 var(--range-progress, 0%), #d3cde4 100%);
+        border: 1px solid var(--border); box-shadow: var(--bevel-sunken);
+      }
+      input[type="range"].player-slider:hover { border-color: var(--accent); }
+      input[type="range"].player-slider::-webkit-slider-thumb {
+        background: var(--accent); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(31,27,46,.55);
+      }
+      input[type="range"].player-slider::-moz-range-thumb {
+        background: var(--accent); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(31,27,46,.55);
+      }
+      input[type="range"].player-slider::-moz-range-track { background: #d3cde4; border: 1px solid var(--border); }
+      input[type="range"].player-slider::-moz-range-progress { background: var(--accent); }
+      body input:focus, body textarea:focus, body select:focus { outline: 1px solid var(--accent); }
+      body ::selection { background: rgba(124,58,237,.3); color: inherit; }
+
+      body .bg-\[\#140F27\], body .bg-\[\#130E24\], body .bg-\[\#18122E\] { background: var(--panel); }
+      body .bg-\[\#140F27\]\/60, body .bg-\[\#140F27\]\/80 { background: var(--card); }
+      body .sticky.bg-\[\#140F27\] { background: var(--chrome); }
+      body .hover\:bg-\[\#1A1333\]:hover { background: #f4f1fb; }
+      body .bg-\[\#181130\], body .bg-\[\#181130\]\/60, body .bg-\[\#1D1438\]\/80, body .bg-\[\#18132A\]\/90 { background: var(--card); }
+      body .bg-\[\#0B0813\], body .focus\:bg-\[\#1E1738\] { background: var(--control); box-shadow: var(--bevel-sunken); }
+      body.bg-\[\#0B0813\] { background: var(--bg); box-shadow: none; }
+      body .focus\:bg-\[\#1E1738\]:focus { background:#fff; }
+      body .bg-\[\#0B0813\]\/85 { background: var(--chrome); }
+      body .bg-\[\#0B0813\]\/90 { background: var(--chrome); }
+      body .bg-\[\#18132A\], body .bg-\[\#1D1438\], body .bg-\[\#20183B\], body .bg-\[\#241A45\] { background: var(--button); box-shadow: var(--bevel-raised); }
+      body .bg-\[\#18132A\]:active, body .bg-\[\#1D1438\]:active, body .bg-\[\#20183B\]:active, body .bg-\[\#241A45\]:active { background: var(--button-pressed); box-shadow: var(--bevel-sunken); }
+      body .hover\:bg-\[\#221A3B\]:hover, body .hover\:bg-\[\#281D4C\]:hover, body .hover\:bg-\[\#201740\]\/80:hover { background: var(--hover); }
+      body .bg-\[\#18132A\]\/95 { background: #fff; box-shadow: 0 6px 18px var(--shadow); }
+      body .bg-\[\#121B2A\]\/95 { background: var(--ok-bg); }
+      body .bg-\[\#241712\]\/95 { background: #fff1d6; }
+      body .bg-\[\#281119\]\/95 { background: var(--bad-bg); }
+      body .bg-\[\#241747\]\/90 { background: #ece6fb; }
+      body .bg-black\/80 { background: rgba(31,27,46,.5); }
+      body .bg-purple-950, body .bg-purple-900 { background: #5b21b6; color:#fff; }
+      body .bg-purple-950\/60, body .bg-purple-950\/70 { background: #ede9fe; }
+      body .bg-purple-950\/80 { background: #ece6fb; }
+      body .bg-purple-900\/30, body .bg-purple-900\/40, body .bg-purple-900\/50, body .bg-purple-900\/60, body .bg-purple-900\/70, body .bg-purple-900\/80 { background: #e4dcf7; }
+      body .hover\:bg-purple-900\/30:hover, body .hover\:bg-purple-900\/40:hover, body .hover\:bg-purple-900\/50:hover, body .hover\:bg-purple-900\/60:hover, body .hover\:bg-purple-900\/80:hover { background: var(--hover); }
+      body .hover\:bg-purple-900:hover { background: var(--hover); }
+      body .bg-amber-950\/60, body .bg-amber-950\/80 { background:#fff3d6; }
+      body .bg-emerald-950\/80 { background: var(--ok-bg); }
+      body .hover\:bg-amber-950\/40:hover { background:#fff3d6; }
+      body .hover\:bg-red-950\/50:hover { background: var(--bad-bg); }
+      body .bg-purple-500, body .bg-purple-600, body .bg-purple-800, body .bg-red-600, body .bg-amber-600, body .bg-emerald-600 { color:#fff; }
+      body .bg-purple-500 { background:#8b5cf6; }
+      body .bg-purple-600 { background: var(--accent); }
+      body .bg-purple-800 { background:#6d28d9; }
+      body .hover\:bg-purple-500:hover, body .hover\:bg-purple-600:hover, body .hover\:bg-purple-700:hover, body .hover\:bg-purple-800:hover, body .hover\:bg-red-500:hover, body .hover\:bg-emerald-500:hover, body .hover\:bg-amber-500:hover { color:#fff; }
+      body .hover\:bg-purple-500:hover { background:#8b5cf6; }
+      body .hover\:bg-purple-600:hover { background:var(--accent); }
+      body .hover\:bg-purple-700:hover { background:#6d28d9; }
+      body .hover\:bg-purple-800:hover { background:#5b21b6; }
+      body .border-purple-800\/40, body .border-purple-800\/50, body .border-purple-800\/60, body .border-purple-800, body .border-purple-700\/50, body .border-purple-700\/60, body .border-purple-600\/60, body .border-purple-850\/60 { border-color: var(--border); }
+      body .border-purple-900\/30, body .border-purple-900\/40, body .border-purple-900\/50, body .border-purple-900\/60, body .border-purple-950\/60 { border-color: var(--border-soft); }
+      body .border-purple-400, body .border-purple-500, body .border-purple-500\/60, body .focus\:border-purple-400, body .hover\:border-purple-500, body .focus\:border-purple-400:focus, body .hover\:border-purple-500:hover { border-color: var(--accent); }
+      body .border-amber-500\/50, body .border-amber-800\/50, body .border-amber-800\/60 { border-color:#d4a017; }
+      body .border-emerald-500\/50, body .border-emerald-800\/50 { border-color: var(--ok-border); }
+      body .border-red-500\/50 { border-color: var(--bad-border); }
+      body .ring-purple-400, body .ring-purple-400\/40 { --tw-ring-color: rgba(124,58,237,.45); }
+      body .ring-\[\#0B0813\] { --tw-ring-color: #fff; }
+      body [class*="shadow-purple-"], body [class*="shadow-amber-"], body [class*="shadow-emerald-"], body [class*="shadow-red-"] { --tw-shadow-color: rgba(31,27,46,.28); --tw-shadow-colored: var(--tw-shadow); }
+      body .before\:bg-purple-400::before { background: var(--accent); }
+      body .divide-purple-900\/40 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-soft); }
+      body .text-white, body .text-zinc-100, body .text-white { color: var(--text); }
+      body .text-zinc-200 { color:#2b2640; }
+      body .text-zinc-300 { color:#3d3754; }
+      body .text-zinc-400 { color: var(--muted); }
+      body .text-zinc-500, body .placeholder-zinc-500, body input::placeholder, body textarea::placeholder { color:#7a7490; }
+      body .hover\:text-white:hover { color: var(--text); }
+      body .text-purple-200 { color:#4c1d95; }
+      body .text-purple-300, body .group-hover\:text-purple-300, body .hover\:text-purple-200, body .hover\:text-purple-200:hover { color:#5b21b6; }
+      body .text-purple-400, body .text-purple-300\/60, body .text-purple-400\/40, body .text-purple-400\/60, body .text-purple-400\/70 { color: var(--accent); }
+      body .text-purple-400\/40 { color:#a79bc7; }
+      body .text-purple-400\/60, body .text-purple-400\/70 { color:#8b74c9; }
+      body .text-emerald-400, body .text-emerald-200 { color: var(--ok); }
+      body .text-amber-200, body .text-amber-300, body .text-amber-300\/80, body .text-amber-400 { color:#9a5b00; }
+      body .hover\:text-amber-200:hover { color:#7a4800; }
+      body .text-red-200, body .text-red-400, body .hover\:text-red-400, body .hover\:text-red-300, body .hover\:text-red-400:hover, body .hover\:text-red-300:hover { color: var(--bad); }
+      body .bg-purple-500.text-white, body .bg-purple-600.text-white, body .bg-purple-800.text-white, body .bg-red-600.text-white, body .bg-amber-600.text-white, body .bg-emerald-600.text-white, body .bg-purple-950.text-white { color:#fff; }
+      body .hover\:bg-purple-500:hover, body .hover\:bg-purple-600:hover, body .hover\:bg-purple-700:hover, body .hover\:bg-purple-800:hover { color:#fff; }
+      body .btn-play-song.hover\:bg-purple-600:hover, body .btn-play-song.hover\:text-white:hover { color:#fff; }
+      body .fill-white { fill: currentColor; }
+      body .bg-purple-600 .fill-white, body .bg-purple-800 .fill-white, body .bg-purple-500 .fill-white, body #btn-player-play-pause .fill-white, body .btn-play-song[data-playing-state="playing"] .fill-white, body .btn-play-song[data-playing-state="paused"] .fill-white { fill:#fff; }
+      body .selection\:text-white ::selection {  }
     </style>
   </head>
   <body class="h-screen h-[100dvh] flex flex-col font-sans selection:bg-purple-600/40 selection:text-white overflow-hidden bg-[#0B0813] text-white">
