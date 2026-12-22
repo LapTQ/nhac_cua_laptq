@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#d8d4e5",
-  "theme_color": "#d8d4e5",
+  "background_color": "#d6dce3",
+  "theme_color": "#d6dce3",
   "categories": ["music", "audio", "utilities"],
   "icons": [
     {
