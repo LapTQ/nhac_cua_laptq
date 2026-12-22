@@ -1230,6 +1230,227 @@ function audioBufferToWavBlob(buffer) {
    6. MAIN APPLICATION COORDINATOR (SymphonyApp)
    ========================================================================== */
 
+/* ==========================================================================
+   UI VIEW HELPERS (song list + player bar): styling tables and tiny builders
+   ========================================================================== */
+
+const DEFAULT_VOLUME = 0.85;
+
+const EMPTY_LIBRARY_MESSAGE = {
+  title: 'Chưa có bài hát nào trong thư viện',
+  description: 'Kết nối tới Cloudflare R2 để tải nhạc hoặc nghe thử các bài hát mẫu.'
+};
+const NO_MATCH_MESSAGE = {
+  title: 'Không tìm thấy bài hát',
+  description: 'Thử xoá từ khoá tìm kiếm hoặc bỏ chọn bớt các tag.'
+};
+
+const ROW_ACTIVE_CLASSES = [
+  'bg-purple-950/80', 'border-2', 'border-purple-400', 'shadow-xl', 'shadow-purple-950/80',
+  'ring-1', 'ring-purple-400/40', 'relative', 'overflow-hidden', 'before:absolute',
+  'before:left-0', 'before:top-0', 'before:bottom-0', 'before:w-1.5', 'before:bg-purple-400'
+];
+const ROW_INACTIVE_CLASSES = ['bg-[#130E24]', 'hover:bg-[#1A1333]', 'border', 'border-purple-950/60', 'shadow-sm'];
+const ROW_LEGACY_CLASSES = [
+  'bg-[#140F27]/80', 'border-purple-900/30', 'bg-[#241747]/90', 'border-purple-500/60',
+  'shadow-lg', 'shadow-purple-950/60'
+];
+
+const TITLE_CLASS_CURRENT = 'text-xs sm:text-sm font-bold truncate text-white';
+const TITLE_CLASS_IDLE = 'text-xs sm:text-sm font-medium truncate text-zinc-100';
+
+const PLAY_BUTTON_BASE = 'btn-play-song w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition active:scale-95';
+const PLAY_BUTTON_VIEWS = {
+  idle: {
+    classes: 'bg-[#20183B] text-zinc-400 hover:text-white hover:bg-purple-600',
+    title: 'Phát bài này',
+    iconHtml: '<i data-lucide="play" class="w-3.5 h-3.5 ml-0.5"></i>'
+  },
+  playing: {
+    classes: 'bg-purple-600 text-white shadow-lg shadow-purple-600/60 ring-2 ring-purple-400',
+    title: 'Tạm dừng',
+    iconHtml: '<i data-lucide="pause" class="w-3.5 h-3.5 fill-white"></i>'
+  },
+  paused: {
+    classes: 'bg-purple-800 text-white hover:bg-purple-700 ring-1 ring-purple-400',
+    title: 'Tiếp tục phát',
+    iconHtml: '<i data-lucide="play" class="w-3.5 h-3.5 fill-white ml-0.5"></i>'
+  }
+};
+
+const STATE_BADGE_BASE = 'active-playing-badge px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase shrink-0';
+const STATE_BADGE_VIEWS = {
+  playing: { text: 'Đang phát', classes: 'bg-purple-500 text-white animate-pulse' },
+  paused: { text: 'Tạm dừng', classes: 'bg-purple-800 text-purple-200' }
+};
+
+const OFFLINE_STATUS_DOWNLOADING_HTML = `
+  <span class="inline-flex items-center text-purple-400 shrink-0" title="Đang tải về máy...">
+    <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+  </span>
+`;
+const OFFLINE_STATUS_CACHED_HTML = `
+  <span class="inline-flex items-center text-emerald-400 shrink-0" title="Đã lưu offline">
+    <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
+  </span>
+`;
+
+const PLAYER_PLAY_BUTTON = {
+  playing: {
+    label: 'Tạm dừng',
+    iconHtml: '<i data-lucide="pause" class="w-4 h-4 sm:w-5 sm:h-5 fill-white"></i>'
+  },
+  paused: {
+    label: 'Phát',
+    iconHtml: '<i data-lucide="play" class="w-4 h-4 sm:w-5 sm:h-5 fill-white ml-0.5"></i>'
+  }
+};
+
+const SOURCE_BADGE_WAITING = { label: 'CHỜ PHÁT', classes: 'bg-[#18132A] text-purple-400 border-purple-800/40' };
+const SOURCE_BADGES = {
+  offline: { label: 'OFFLINE', classes: 'bg-emerald-950/80 text-emerald-400 border-emerald-800/50' },
+  'r2-stream': { label: 'R2 STREAM', classes: 'bg-purple-950/80 text-purple-300 border-purple-700/50' },
+  demo: { label: 'DEMO', classes: 'bg-amber-950/80 text-amber-400 border-amber-800/50' }
+};
+
+const SHUFFLE_VIEW_ON = {
+  classes: 'p-1.5 rounded-md text-purple-200 bg-purple-900/60 border border-purple-600/60 shadow-sm transition',
+  title: 'Tắt phát ngẫu nhiên (Đang bật)',
+  pressed: 'true'
+};
+const SHUFFLE_VIEW_OFF = {
+  classes: 'p-1.5 rounded-md text-purple-400/60 hover:text-purple-200 hover:bg-purple-900/30 transition',
+  title: 'Bật phát ngẫu nhiên (Đang tắt)',
+  pressed: 'false'
+};
+
+const LOOP_VIEWS = {
+  one: {
+    buttonClasses: 'p-1.5 rounded-md text-purple-200 bg-purple-900/60 border border-purple-600/60 transition relative shadow-sm',
+    title: 'Chế độ lặp: Lặp 1 bài (Bấm để tắt lặp)',
+    ariaLabel: 'Lặp 1 bài',
+    badgeText: '1',
+    badgeClasses: 'absolute -top-1 -right-1 text-[9px] font-mono font-bold text-white bg-purple-600 px-1 rounded-full leading-none'
+  },
+  none: {
+    buttonClasses: 'p-1.5 rounded-md text-purple-400/60 hover:text-purple-200 hover:bg-purple-900/30 transition relative',
+    title: 'Chế độ lặp: Không lặp lại (Dừng khi phát xong. Bấm để lặp danh sách)',
+    ariaLabel: 'Không lặp lại',
+    badgeText: '—',
+    badgeClasses: 'absolute -top-1 -right-1 text-[9px] font-mono font-semibold text-purple-400/40'
+  },
+  all: {
+    buttonClasses: 'p-1.5 rounded-md text-purple-300 hover:text-white bg-purple-950/60 hover:bg-purple-900/60 border border-purple-800/40 transition relative',
+    title: 'Chế độ lặp: Toàn bộ danh sách (Bấm để lặp 1 bài)',
+    ariaLabel: 'Lặp toàn bộ danh sách',
+    badgeText: 'A',
+    badgeClasses: 'absolute -top-1 -right-1 text-[9px] font-mono font-bold text-purple-300'
+  }
+};
+
+function setText(elementId, text) {
+  const element = document.getElementById(elementId);
+  if (element) element.textContent = text;
+}
+
+function refreshIcons(root) {
+  if (window.lucide) window.lucide.createIcons({ root });
+}
+
+function songIdOf(event) {
+  return event.currentTarget.getAttribute('data-song-id');
+}
+
+function volumeIconName(volume) {
+  if (volume === 0) return 'volume-x';
+  return volume < 0.5 ? 'volume-1' : 'volume-2';
+}
+
+function buildPlayButtonHtml(songId, state) {
+  const view = PLAY_BUTTON_VIEWS[state];
+  return `
+    <button class="${PLAY_BUTTON_BASE} ${view.classes}" data-song-id="${songId}" data-playing-state="${state}" title="${view.title}">
+      ${view.iconHtml}
+    </button>
+  `;
+}
+
+function buildSongMenuButtonHtml(songId) {
+  return `
+    <div class="flex items-center flex-shrink-0">
+      <button
+        class="btn-song-menu p-1.5 sm:p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-purple-900/40 transition active:scale-95"
+        data-song-id="${songId}"
+        title="Tuỳ chọn"
+        aria-label="Tuỳ chọn cho bài hát"
+      >
+        <i data-lucide="more-vertical" class="w-4 h-4"></i>
+      </button>
+    </div>
+  `;
+}
+
+function buildStateBadgeHtml(state) {
+  const view = STATE_BADGE_VIEWS[state];
+  if (!view) return '';
+  return `<span class="${STATE_BADGE_BASE} ${view.classes}">${view.text}</span>`;
+}
+
+function buildTagChipsHtml(tags) {
+  return (tags || []).map((tag) => `
+    <span class="inline-block px-1.5 py-0.2 rounded text-[10px] bg-purple-950/70 text-purple-300 border border-purple-800/40 font-medium">
+      #${escapeHTML(tag)}
+    </span>
+  `).join('');
+}
+
+function setRowHighlight(row, isActive) {
+  row.classList.remove(...ROW_LEGACY_CLASSES);
+  if (isActive) {
+    row.classList.remove(...ROW_INACTIVE_CLASSES);
+    row.classList.add(...ROW_ACTIVE_CLASSES);
+  } else {
+    row.classList.remove(...ROW_ACTIVE_CLASSES);
+    row.classList.add(...ROW_INACTIVE_CLASSES);
+  }
+}
+
+function syncRowBadge(row, state) {
+  const existing = row.querySelector('.active-playing-badge');
+  if (state === 'idle') {
+    existing?.remove();
+    return;
+  }
+  const badge = existing || appendEmptyBadge(row);
+  const view = STATE_BADGE_VIEWS[state];
+  badge.className = `${STATE_BADGE_BASE} ${view.classes}`;
+  badge.textContent = view.text;
+}
+
+function appendEmptyBadge(row) {
+  const badge = document.createElement('span');
+  const wrapper = row.querySelector('.song-title-wrapper') || row.querySelector('.min-w-0.flex-1 > div');
+  if (wrapper) wrapper.appendChild(badge);
+  return badge;
+}
+
+function setRowTitleEmphasis(row, isCurrent) {
+  const title = row.querySelector('h4');
+  if (title) title.className = isCurrent ? TITLE_CLASS_CURRENT : TITLE_CLASS_IDLE;
+}
+
+function syncRowPlayButton(row, state) {
+  const button = row.querySelector('.btn-play-song');
+  if (!button || button.dataset.playingState === state) return;
+
+  const view = PLAY_BUTTON_VIEWS[state];
+  button.dataset.playingState = state;
+  button.className = `${PLAY_BUTTON_BASE} ${view.classes}`;
+  button.setAttribute('title', view.title);
+  button.innerHTML = view.iconHtml;
+  refreshIcons(button);
+}
+
 class SymphonyApp {
   constructor() {
     this.storageAdapter = new R2StorageAdapter();
@@ -1959,7 +2180,7 @@ class SymphonyApp {
       return;
     }
 
-    wrapper.innerHTML = allTags.slice(0, 8).map(t => `
+    wrapper.innerHTML = allTags.map(t => `
       <button type="button" class="upload-tag-chip px-2 py-0.5 rounded bg-purple-900/60 hover:bg-purple-800 text-[11px] text-purple-200 border border-purple-700/50 transition" data-tag="${escapeHTML(t.tag)}">
         + ${escapeHTML(t.tag)}
       </button>
@@ -2231,7 +2452,7 @@ class SymphonyApp {
             fileName: fileKey,
             size: audioBlob.size,
             duration: this.currentYouTubeInfo.duration || 0,
-            tags: sharedTags.length > 0 ? [...sharedTags] : ['youtube'],
+            tags: [...sharedTags],
             createdAt: Date.now()
           };
 
@@ -3237,369 +3458,253 @@ class SymphonyApp {
     });
   }
 
+  /* ==========================================================================
+     SONG LIST RENDERING
+     ========================================================================== */
+
   renderSongsList() {
     const container = document.getElementById('songs-list-container');
-    const emptyState = document.getElementById('songs-empty-state');
-    const filteredCountBadge = document.getElementById('filtered-songs-count');
     if (!container) return;
 
-    const filtered = this.getFilteredSongs();
-    if (filteredCountBadge) {
-      filteredCountBadge.textContent = `(${filtered.length} bài)`;
-    }
+    const songs = this.getFilteredSongs();
+    this.showFilteredCount(songs.length);
+    this.player.setQueue(songs);
 
-    this.player.setQueue(filtered);
-
-    if (filtered.length === 0) {
+    if (songs.length === 0) {
       container.innerHTML = '';
-      if (emptyState) {
-        emptyState.classList.remove('hidden');
-        const emptyTitle = document.getElementById('empty-title');
-        const emptyDesc = document.getElementById('empty-desc');
-
-        if (this.library.songs.length === 0) {
-          if (emptyTitle) emptyTitle.textContent = 'Chưa có bài hát nào trong thư viện';
-          if (emptyDesc) emptyDesc.textContent = 'Kết nối tới Cloudflare R2 để tải nhạc hoặc nghe thử các bài hát mẫu.';
-        } else {
-          if (emptyTitle) emptyTitle.textContent = 'Không tìm thấy bài hát';
-          if (emptyDesc) emptyDesc.textContent = 'Thử xoá từ khoá tìm kiếm hoặc bỏ chọn bớt các tag.';
-        }
-      }
+      this.showEmptyState();
       return;
     }
 
-    if (emptyState) emptyState.classList.add('hidden');
+    this.hideEmptyState();
     this.closeSongMenu();
-
-    container.innerHTML = filtered.map((song) => {
-      const isCurrentlyPlaying = this.player.isPlaying && this.player.currentSong?.id === song.id;
-      const isCurrentSong = this.player.currentSong?.id === song.id;
-      const isCached = this.cachedSongIds.has(song.id);
-      const isDownloading = this.downloadingSongIds.has(song.id);
-
-      const activeBgClass = isCurrentSong 
-        ? 'bg-purple-950/80 border-2 border-purple-400 shadow-xl shadow-purple-950/80 ring-1 ring-purple-400/40 relative overflow-hidden before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1.5 before:bg-purple-400' 
-        : 'bg-[#130E24] hover:bg-[#1A1333] border border-purple-950/60 shadow-sm';
-
-      const initialPlayState = isCurrentlyPlaying ? 'playing' : (isCurrentSong ? 'paused' : 'idle');
-      let playBtnClass = 'bg-[#20183B] text-zinc-400 hover:text-white hover:bg-purple-600';
-      let playBtnTitle = 'Phát bài này';
-      let playIconHtml = '<i data-lucide="play" class="w-3.5 h-3.5 ml-0.5"></i>';
-
-      if (initialPlayState === 'playing') {
-        playBtnClass = 'bg-purple-600 text-white shadow-lg shadow-purple-600/60 ring-2 ring-purple-400';
-        playBtnTitle = 'Tạm dừng';
-        playIconHtml = '<i data-lucide="pause" class="w-3.5 h-3.5 fill-white"></i>';
-      } else if (initialPlayState === 'paused') {
-        playBtnClass = 'bg-purple-800 text-white hover:bg-purple-700 ring-1 ring-purple-400';
-        playBtnTitle = 'Tiếp tục phát';
-        playIconHtml = '<i data-lucide="play" class="w-3.5 h-3.5 fill-white ml-0.5"></i>';
-      }
-
-      const titleColorClass = isCurrentSong ? 'text-white font-bold text-sm' : 'text-zinc-100 font-medium text-xs sm:text-sm';
-      const badgeHtml = isCurrentSong 
-        ? `<span class="active-playing-badge px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase shrink-0 ${isCurrentlyPlaying ? 'bg-purple-500 text-white animate-pulse' : 'bg-purple-800 text-purple-200'}">${isCurrentlyPlaying ? 'Đang phát' : 'Tạm dừng'}</span>`
-        : '';
-
-      let offlineStatusIconHtml = '';
-      if (isDownloading) {
-        offlineStatusIconHtml = `
-          <span class="inline-flex items-center text-purple-400 shrink-0" title="Đang tải về máy...">
-            <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
-          </span>
-        `;
-      } else if (isCached) {
-        offlineStatusIconHtml = `
-          <span class="inline-flex items-center text-emerald-400 shrink-0" title="Đã lưu offline">
-            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
-          </span>
-        `;
-      }
-
-      return `
-        <div class="song-row flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border transition ${activeBgClass}" data-song-id="${song.id}">
-          
-          <!-- Left: Play/Pause & Song Info -->
-          <div class="flex items-center gap-3 min-w-0 flex-1">
-            <button class="btn-play-song w-8 h-8 rounded-full ${playBtnClass} flex items-center justify-center flex-shrink-0 transition active:scale-95" data-song-id="${song.id}" data-playing-state="${initialPlayState}" title="${playBtnTitle}">
-              ${playIconHtml}
-            </button>
-
-            <div class="min-w-0 flex-1">
-              <div class="song-title-wrapper flex items-center gap-2 flex-wrap">
-                <h4 class="${titleColorClass} truncate">${escapeHTML(song.title)}</h4>
-                ${badgeHtml}
-              </div>
-
-              <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-                ${offlineStatusIconHtml}
-                <span class="text-[11px] font-mono text-zinc-400">${formatDuration(song.duration)}</span>
-                
-                ${(song.tags || []).map(t => `
-                  <span class="inline-block px-1.5 py-0.2 rounded text-[10px] bg-purple-950/70 text-purple-300 border border-purple-800/40 font-medium">
-                    #${escapeHTML(t)}
-                  </span>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-
-          <!-- Right: 3-dot Menu Button -->
-          <div class="flex items-center flex-shrink-0">
-            <button 
-              class="btn-song-menu p-1.5 sm:p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-purple-900/40 transition active:scale-95" 
-              data-song-id="${song.id}" 
-              title="Tuỳ chọn" 
-              aria-label="Tuỳ chọn cho bài hát"
-            >
-              <i data-lucide="more-vertical" class="w-4 h-4"></i>
-            </button>
-          </div>
-
-        </div>
-      `;
-    }).join('');
-
-    container.querySelectorAll('.btn-play-song').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const songId = e.currentTarget.getAttribute('data-song-id');
-        const song = this.library.songs.find(s => s.id === songId);
-        if (song) {
-          if (this.player.currentSong?.id === song.id) {
-            this.player.togglePlayPause();
-          } else {
-            this.player.playSong(song);
-          }
-        }
-      });
-    });
-
-    container.querySelectorAll('.btn-song-menu').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const songId = e.currentTarget.getAttribute('data-song-id');
-        const song = this.library.songs.find(s => s.id === songId);
-        if (!song) return;
-
-        if (this.activeMenuSongId === song.id && !this.isSongMenuHidden()) {
-          this.closeSongMenu();
-        } else {
-          this.openSongMenu(song, e.currentTarget);
-        }
-      });
-    });
-
-    if (window.lucide) window.lucide.createIcons({ root: container });
+    container.innerHTML = songs.map((song) => this.buildSongRowHtml(song)).join('');
+    this.bindSongRowEvents(container);
+    refreshIcons(container);
   }
+
+  showFilteredCount(count) {
+    setText('filtered-songs-count', `(${count} bài)`);
+  }
+
+  showEmptyState() {
+    document.getElementById('songs-empty-state')?.classList.remove('hidden');
+    const message = this.library.songs.length === 0 ? EMPTY_LIBRARY_MESSAGE : NO_MATCH_MESSAGE;
+    setText('empty-title', message.title);
+    setText('empty-desc', message.description);
+  }
+
+  hideEmptyState() {
+    document.getElementById('songs-empty-state')?.classList.add('hidden');
+  }
+
+  getSongPlayState(songId) {
+    if (this.player.currentSong?.id !== songId) return 'idle';
+    return this.player.isPlaying ? 'playing' : 'paused';
+  }
+
+  buildSongRowHtml(song) {
+    const state = this.getSongPlayState(song.id);
+    const rowClasses = (state === 'idle' ? ROW_INACTIVE_CLASSES : ROW_ACTIVE_CLASSES).join(' ');
+
+    return `
+      <div class="song-row flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border transition ${rowClasses}" data-song-id="${song.id}">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          ${buildPlayButtonHtml(song.id, state)}
+          ${this.buildSongInfoHtml(song, state)}
+        </div>
+        ${buildSongMenuButtonHtml(song.id)}
+      </div>
+    `;
+  }
+
+  buildSongInfoHtml(song, state) {
+    const titleClass = state === 'idle' ? TITLE_CLASS_IDLE : TITLE_CLASS_CURRENT;
+    return `
+      <div class="min-w-0 flex-1">
+        <div class="song-title-wrapper flex items-center gap-2 flex-wrap">
+          <h4 class="${titleClass}">${escapeHTML(song.title)}</h4>
+          ${buildStateBadgeHtml(state)}
+        </div>
+        <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+          ${this.buildOfflineStatusHtml(song.id)}
+          <span class="text-[11px] font-mono text-zinc-400">${formatDuration(song.duration)}</span>
+          ${buildTagChipsHtml(song.tags)}
+        </div>
+      </div>
+    `;
+  }
+
+  buildOfflineStatusHtml(songId) {
+    if (this.downloadingSongIds.has(songId)) return OFFLINE_STATUS_DOWNLOADING_HTML;
+    if (this.cachedSongIds.has(songId)) return OFFLINE_STATUS_CACHED_HTML;
+    return '';
+  }
+
+  bindSongRowEvents(container) {
+    container.querySelectorAll('.btn-play-song').forEach((btn) => {
+      btn.addEventListener('click', (e) => this.handlePlayButtonClick(songIdOf(e)));
+    });
+    container.querySelectorAll('.btn-song-menu').forEach((btn) => {
+      btn.addEventListener('click', (e) => this.handleSongMenuButtonClick(e));
+    });
+  }
+
+  findSongById(songId) {
+    return this.library.songs.find((s) => s.id === songId);
+  }
+
+  handlePlayButtonClick(songId) {
+    const song = this.findSongById(songId);
+    if (!song) return;
+
+    if (this.player.currentSong?.id === song.id) {
+      this.player.togglePlayPause();
+    } else {
+      this.player.playSong(song);
+    }
+  }
+
+  handleSongMenuButtonClick(event) {
+    event.stopPropagation();
+    const song = this.findSongById(songIdOf(event));
+    if (!song) return;
+
+    const isMenuOpenForSong = this.activeMenuSongId === song.id && !this.isSongMenuHidden();
+    if (isMenuOpenForSong) {
+      this.closeSongMenu();
+    } else {
+      this.openSongMenu(song, event.currentTarget);
+    }
+  }
+
+  /* ==========================================================================
+     PLAYER BAR
+     ========================================================================== */
 
   updatePlayerUI() {
-    const song = this.player.currentSong;
-    const isPlaying = this.player.isPlaying;
-
-    const trackTitleEl = document.getElementById('player-track-title');
-    const trackTagsEl = document.getElementById('player-track-tags');
-
-    if (trackTitleEl) trackTitleEl.textContent = song ? song.title : 'Chưa chọn bài hát';
-    if (trackTagsEl) trackTagsEl.textContent = song && song.tags ? song.tags.join(', ') : '';
-
-    const playerSource = document.getElementById('player-source-indicator');
-    let sourceLabel = 'CHỜ PHÁT';
-    let sourceColorClass = 'bg-[#18132A] text-purple-400 border-purple-800/40';
-
-    if (this.player.activeSource === 'offline') {
-      sourceLabel = 'OFFLINE';
-      sourceColorClass = 'bg-emerald-950/80 text-emerald-400 border-emerald-800/50';
-    } else if (this.player.activeSource === 'r2-stream') {
-      sourceLabel = 'R2 STREAM';
-      sourceColorClass = 'bg-purple-950/80 text-purple-300 border-purple-700/50';
-    } else if (this.player.activeSource === 'demo') {
-      sourceLabel = 'DEMO';
-      sourceColorClass = 'bg-amber-950/80 text-amber-400 border-amber-800/50';
-    }
-
-    if (playerSource) {
-      playerSource.textContent = sourceLabel;
-      playerSource.className = `px-1.5 py-0.2 rounded text-[9px] font-mono border ${sourceColorClass}`;
-    }
-
-    const playPauseBtn = document.getElementById('btn-player-play-pause');
-    if (playPauseBtn) {
-      const targetState = isPlaying ? 'playing' : 'paused';
-      if (playPauseBtn.dataset.playingState !== targetState) {
-        playPauseBtn.dataset.playingState = targetState;
-        playPauseBtn.setAttribute('title', isPlaying ? 'Tạm dừng' : 'Phát');
-        playPauseBtn.setAttribute('aria-label', isPlaying ? 'Tạm dừng' : 'Phát');
-        if (isPlaying) {
-          playPauseBtn.innerHTML = '<i data-lucide="pause" class="w-4 h-4 sm:w-5 sm:h-5 fill-white"></i>';
-        } else {
-          playPauseBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4 sm:w-5 sm:h-5 fill-white ml-0.5"></i>';
-        }
-        if (window.lucide) {
-          window.lucide.createIcons({ root: playPauseBtn });
-        }
-      }
-    }
-
-    const curTimeEl = document.getElementById('player-current-time');
-    const totalDurEl = document.getElementById('player-total-duration');
-    const seekSlider = document.getElementById('player-seek-slider');
-
-    if (curTimeEl) curTimeEl.textContent = formatDuration(this.player.currentTime);
-    if (totalDurEl) totalDurEl.textContent = formatDuration(this.player.duration);
-
-    if (seekSlider) {
-      const progressPercent = (this.player.duration > 0 && Number.isFinite(this.player.currentTime))
-        ? ((this.player.currentTime / this.player.duration) * 100).toFixed(1)
-        : '0';
-      seekSlider.value = progressPercent;
-      seekSlider.style.setProperty('--range-progress', `${progressPercent}%`);
-    }
-
-    const volSlider = document.getElementById('player-volume-slider');
-    const volIcon = document.getElementById('volume-icon');
-    const volText = document.getElementById('volume-level-text');
-    if (volSlider) {
-      const volVal = (this.player.audioElement && typeof this.player.audioElement.volume === 'number') 
-        ? this.player.audioElement.volume 
-        : 0.85;
-      const isMuted = this.player.audioElement ? this.player.audioElement.muted : false;
-      const volPercent = isMuted ? '0' : (volVal * 100).toFixed(1);
-      volSlider.value = isMuted ? 0 : volVal;
-      volSlider.style.setProperty('--range-progress', `${volPercent}%`);
-      if (volText) volText.textContent = `${isMuted ? 0 : Math.round(volVal * 100)}%`;
-      if (volIcon) {
-        if (isMuted || volVal === 0) {
-          volIcon.setAttribute('data-lucide', 'volume-x');
-        } else if (volVal < 0.5) {
-          volIcon.setAttribute('data-lucide', 'volume-1');
-        } else {
-          volIcon.setAttribute('data-lucide', 'volume-2');
-        }
-        if (window.lucide) window.lucide.createIcons({ root: volIcon.parentElement });
-      }
-    }
-
-    const shuffleBtn = document.getElementById('btn-player-shuffle');
-    const loopBtn = document.getElementById('btn-player-loop');
-    const loopBadge = document.getElementById('player-loop-badge');
-
-    // 1. Shuffle button state (independent toggle)
-    if (shuffleBtn) {
-      if (this.player.isShuffle) {
-        shuffleBtn.className = 'p-1.5 rounded-md text-purple-200 bg-purple-900/60 border border-purple-600/60 shadow-sm transition';
-        shuffleBtn.title = 'Tắt phát ngẫu nhiên (Đang bật)';
-        shuffleBtn.setAttribute('aria-pressed', 'true');
-      } else {
-        shuffleBtn.className = 'p-1.5 rounded-md text-purple-400/60 hover:text-purple-200 hover:bg-purple-900/30 transition';
-        shuffleBtn.title = 'Bật phát ngẫu nhiên (Đang tắt)';
-        shuffleBtn.setAttribute('aria-pressed', 'false');
-      }
-    }
-
-    // 2. Loop button state (3 distinct modes: all, one, none)
-    if (loopBtn) {
-      if (this.player.loopMode === 'one') {
-        loopBtn.className = 'p-1.5 rounded-md text-purple-200 bg-purple-900/60 border border-purple-600/60 transition relative shadow-sm';
-        loopBtn.title = 'Chế độ lặp: Lặp 1 bài (Bấm để tắt lặp)';
-        loopBtn.setAttribute('aria-label', 'Lặp 1 bài');
-        if (loopBadge) {
-          loopBadge.textContent = '1';
-          loopBadge.className = 'absolute -top-1 -right-1 text-[9px] font-mono font-bold text-white bg-purple-600 px-1 rounded-full leading-none';
-        }
-      } else if (this.player.loopMode === 'none') {
-        loopBtn.className = 'p-1.5 rounded-md text-purple-400/60 hover:text-purple-200 hover:bg-purple-900/30 transition relative';
-        loopBtn.title = 'Chế độ lặp: Không lặp lại (Dừng khi phát xong. Bấm để lặp danh sách)';
-        loopBtn.setAttribute('aria-label', 'Không lặp lại');
-        if (loopBadge) {
-          loopBadge.textContent = '—';
-          loopBadge.className = 'absolute -top-1 -right-1 text-[9px] font-mono font-semibold text-purple-400/40';
-        }
-      } else {
-        // loopMode === 'all'
-        loopBtn.className = 'p-1.5 rounded-md text-purple-300 hover:text-white bg-purple-950/60 hover:bg-purple-900/60 border border-purple-800/40 transition relative';
-        loopBtn.title = 'Chế độ lặp: Toàn bộ danh sách (Bấm để lặp 1 bài)';
-        loopBtn.setAttribute('aria-label', 'Lặp toàn bộ danh sách');
-        if (loopBadge) {
-          loopBadge.textContent = 'A';
-          loopBadge.className = 'absolute -top-1 -right-1 text-[9px] font-mono font-bold text-purple-300';
-        }
-      }
-    }
+    this.updateTrackInfo();
+    this.updateSourceIndicator();
+    this.updatePlayPauseButton();
+    this.updateSeekBar();
+    this.updateVolumeControls();
+    this.updateShuffleButton();
+    this.updateLoopButton();
   }
 
+  updateTrackInfo() {
+    const song = this.player.currentSong;
+    setText('player-track-title', song ? song.title : 'Chưa chọn bài hát');
+    setText('player-track-tags', song && song.tags ? song.tags.join(', ') : '');
+  }
+
+  updateSourceIndicator() {
+    const indicator = document.getElementById('player-source-indicator');
+    if (!indicator) return;
+
+    const badge = SOURCE_BADGES[this.player.activeSource] || SOURCE_BADGE_WAITING;
+    indicator.textContent = badge.label;
+    indicator.className = `px-1.5 py-0.2 rounded text-[9px] font-mono border ${badge.classes}`;
+  }
+
+  updatePlayPauseButton() {
+    const button = document.getElementById('btn-player-play-pause');
+    if (!button) return;
+
+    const state = this.player.isPlaying ? 'playing' : 'paused';
+    if (button.dataset.playingState === state) return;
+
+    const view = PLAYER_PLAY_BUTTON[state];
+    button.dataset.playingState = state;
+    button.setAttribute('title', view.label);
+    button.setAttribute('aria-label', view.label);
+    button.innerHTML = view.iconHtml;
+    refreshIcons(button);
+  }
+
+  updateSeekBar() {
+    const { currentTime, duration } = this.player;
+    setText('player-current-time', formatDuration(currentTime));
+    setText('player-total-duration', formatDuration(duration));
+
+    const slider = document.getElementById('player-seek-slider');
+    if (!slider) return;
+
+    const hasProgress = duration > 0 && Number.isFinite(currentTime);
+    const percent = hasProgress ? ((currentTime / duration) * 100).toFixed(1) : '0';
+    slider.value = percent;
+    slider.style.setProperty('--range-progress', `${percent}%`);
+  }
+
+  updateVolumeControls() {
+    const slider = document.getElementById('player-volume-slider');
+    if (!slider) return;
+
+    const volume = this.readEffectiveVolume();
+    slider.value = volume;
+    slider.style.setProperty('--range-progress', `${(volume * 100).toFixed(1)}%`);
+    setText('volume-level-text', `${Math.round(volume * 100)}%`);
+    this.updateVolumeIcon(volume);
+  }
+
+  readEffectiveVolume() {
+    const audio = this.player.audioElement;
+    if (audio && audio.muted) return 0;
+    return audio && typeof audio.volume === 'number' ? audio.volume : DEFAULT_VOLUME;
+  }
+
+  updateVolumeIcon(volume) {
+    const icon = document.getElementById('volume-icon');
+    if (!icon) return;
+
+    icon.setAttribute('data-lucide', volumeIconName(volume));
+    refreshIcons(icon.parentElement);
+  }
+
+  updateShuffleButton() {
+    const button = document.getElementById('btn-player-shuffle');
+    if (!button) return;
+
+    const view = this.player.isShuffle ? SHUFFLE_VIEW_ON : SHUFFLE_VIEW_OFF;
+    button.className = view.classes;
+    button.title = view.title;
+    button.setAttribute('aria-pressed', view.pressed);
+  }
+
+  updateLoopButton() {
+    const button = document.getElementById('btn-player-loop');
+    if (!button) return;
+
+    const view = LOOP_VIEWS[this.player.loopMode] || LOOP_VIEWS.all;
+    button.className = view.buttonClasses;
+    button.title = view.title;
+    button.setAttribute('aria-label', view.ariaLabel);
+    this.updateLoopBadge(view);
+  }
+
+  updateLoopBadge(view) {
+    const badge = document.getElementById('player-loop-badge');
+    if (!badge) return;
+
+    badge.textContent = view.badgeText;
+    badge.className = view.badgeClasses;
+  }
+
+  /* ==========================================================================
+     SONG LIST: PLAY-STATE SYNC (no re-render)
+     ========================================================================== */
+
   updateSongListPlayStates() {
-    const currentSongId = this.player.currentSong?.id || null;
-    const isPlaying = this.player.isPlaying;
-
     const rows = document.querySelectorAll('#songs-list-container .song-row');
-    rows.forEach(row => {
-      const songId = row.getAttribute('data-song-id');
-      const isCurrent = (songId === currentSongId);
-      const isRowPlaying = isCurrent && isPlaying;
-      const targetState = isRowPlaying ? 'playing' : (isCurrent ? 'paused' : 'idle');
+    rows.forEach((row) => this.applyRowPlayState(row));
+  }
 
-      // Update row active border/background styling
-      const activeClasses = ['bg-purple-950/80', 'border-2', 'border-purple-400', 'shadow-xl', 'shadow-purple-950/80', 'ring-1', 'ring-purple-400/40', 'relative', 'overflow-hidden', 'before:absolute', 'before:left-0', 'before:top-0', 'before:bottom-0', 'before:w-1.5', 'before:bg-purple-400'];
-      const inactiveClasses = ['bg-[#130E24]', 'hover:bg-[#1A1333]', 'border', 'border-purple-950/60', 'shadow-sm'];
-
-      if (isCurrent) {
-        row.classList.remove('bg-[#130E24]', 'hover:bg-[#1A1333]', 'border', 'border-purple-950/60', 'shadow-sm', 'bg-[#140F27]/80', 'border-purple-900/30', 'bg-[#241747]/90', 'border-purple-500/60');
-        row.classList.add(...activeClasses);
-      } else {
-        row.classList.remove(...activeClasses);
-        row.classList.remove('bg-[#241747]/90', 'border-purple-500/60', 'shadow-lg', 'shadow-purple-950/60');
-        row.classList.add(...inactiveClasses);
-      }
-
-      // Update active badge
-      let badge = row.querySelector('.active-playing-badge');
-      if (isCurrent) {
-        if (!badge) {
-          badge = document.createElement('span');
-          const titleContainer = row.querySelector('.song-title-wrapper') || row.querySelector('.min-w-0.flex-1 > div');
-          if (titleContainer) titleContainer.appendChild(badge);
-        }
-        if (isRowPlaying) {
-          badge.className = 'active-playing-badge px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-500 text-white tracking-wider uppercase animate-pulse shrink-0';
-          badge.textContent = 'Đang phát';
-        } else {
-          badge.className = 'active-playing-badge px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-800 text-purple-200 tracking-wider uppercase shrink-0';
-          badge.textContent = 'Tạm dừng';
-        }
-      } else if (badge) {
-        badge.remove();
-      }
-
-      // Update song title highlight
-      const titleEl = row.querySelector('h4');
-      if (titleEl) {
-        titleEl.className = isCurrent 
-          ? 'text-xs sm:text-sm font-bold truncate text-white' 
-          : 'text-xs sm:text-sm font-medium truncate text-zinc-100';
-      }
-
-      // Update play button state and icon
-      const btn = row.querySelector('.btn-play-song');
-      if (btn && btn.dataset.playingState !== targetState) {
-        btn.dataset.playingState = targetState;
-        if (targetState === 'playing') {
-          btn.className = 'btn-play-song w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center flex-shrink-0 transition active:scale-95 shadow-lg shadow-purple-600/60 ring-2 ring-purple-400';
-          btn.setAttribute('title', 'Tạm dừng');
-          btn.innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5 fill-white"></i>';
-        } else if (targetState === 'paused') {
-          btn.className = 'btn-play-song w-8 h-8 rounded-full bg-purple-800 text-white hover:bg-purple-700 ring-1 ring-purple-400 flex items-center justify-center flex-shrink-0 transition active:scale-95';
-          btn.setAttribute('title', 'Tiếp tục phát');
-          btn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5 fill-white ml-0.5"></i>';
-        } else {
-          btn.className = 'btn-play-song w-8 h-8 rounded-full bg-[#20183B] text-zinc-400 hover:text-white hover:bg-purple-600 flex items-center justify-center flex-shrink-0 transition active:scale-95';
-          btn.setAttribute('title', 'Phát bài này');
-          btn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5 ml-0.5"></i>';
-        }
-        if (window.lucide) {
-          window.lucide.createIcons({ root: btn });
-        }
-      }
-    });
+  applyRowPlayState(row) {
+    const state = this.getSongPlayState(row.getAttribute('data-song-id'));
+    setRowHighlight(row, state !== 'idle');
+    syncRowBadge(row, state);
+    setRowTitleEmphasis(row, state !== 'idle');
+    syncRowPlayButton(row, state);
   }
 
   showToast(message, type = 'info') {
